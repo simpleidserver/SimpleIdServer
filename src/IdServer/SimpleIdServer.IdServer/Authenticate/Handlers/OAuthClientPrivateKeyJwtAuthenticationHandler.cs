@@ -1,6 +1,7 @@
 ﻿// Copyright (c) SimpleIdServer. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 using Microsoft.IdentityModel.JsonWebTokens;
+using SimpleIdServer.DPoP;
 using SimpleIdServer.IdServer.Authenticate.AssertionParsers;
 using SimpleIdServer.IdServer.Domains;
 using SimpleIdServer.IdServer.Exceptions;
@@ -51,7 +52,7 @@ namespace SimpleIdServer.IdServer.Authenticate.Handlers
                 ValidateAudience = false,
                 ValidateIssuer = false,
                 ValidateLifetime = false,
-                IssuerSigningKey = jsonWebKey
+                IssuerSigningKey = jsonWebKey.ToSignatureVerificationKey()
             });
             if (!validationResult.IsValid) throw new OAuthException(errorCode, validationResult.Exception.ToString());
             return ValidateJwsPayLoad(token, expectedIssuer, errorCode);

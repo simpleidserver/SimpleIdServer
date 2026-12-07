@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using SimpleIdServer.DPoP;
 using SimpleIdServer.IdServer.Api;
 using SimpleIdServer.IdServer.Domains;
 using SimpleIdServer.IdServer.Exceptions;
@@ -230,13 +231,13 @@ namespace SimpleIdServer.IdServer.Jwt
             if (sigAlg != jsonWebToken.Alg) return ReadJsonWebTokenResult.BuildError(string.Format(Global.JwtMustBeSigned, sigAlg));
 
             var jsonWebKey = await _clientHelper.ResolveJsonWebKey(client, jsonWebToken.Kid, cancellationToken);
-            if (jsonWebToken == null) return ReadJsonWebTokenResult.BuildError(string.Format(Global.NoJwkFoundToCheckSig, jsonWebToken.Kid));
+            if (jsonWebKey == null) return ReadJsonWebTokenResult.BuildError(string.Format(Global.NoJwkFoundToCheckSig, jsonWebToken.Kid));
             var validationResult = handler.ValidateToken(jwt, new TokenValidationParameters
             {
                 ValidateAudience = false,
                 ValidateIssuer = false,
                 ValidateLifetime = true,
-                IssuerSigningKey = jsonWebKey
+                IssuerSigningKey = jsonWebKey.ToSignatureVerificationKey()
             });
             if (!validationResult.IsValid) return ReadJsonWebTokenResult.BuildError(validationResult.Exception.Message);
             return ReadJsonWebTokenResult.Ok(jsonWebToken, encJwt);

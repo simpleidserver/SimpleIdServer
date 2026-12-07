@@ -3,6 +3,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
+using SimpleIdServer.DPoP;
 using SimpleIdServer.FastFed.Apis.FastFedMetadata;
 using SimpleIdServer.FastFed.ApplicationProvider.Resolvers;
 using SimpleIdServer.FastFed.ApplicationProvider.Resources;
@@ -122,7 +123,7 @@ public class FastFedService : IFastFedService
             if (jwk == null) return ValidationResult<Dictionary<string, JsonObject>>.Fail(ErrorCodes.InvalidRequest, string.Format(Global.JwkKidIsNotFound, jwt.Kid));
             var parameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
             {
-                IssuerSigningKey = jwk,
+                IssuerSigningKey = jwk.ToSignatureVerificationKey(),
                 ValidateAudience = false,
                 ValidateIssuer = false
             };

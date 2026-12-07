@@ -58,12 +58,28 @@ namespace SimpleIdServer.DPoP
 
             bool IsSigValid()
             {
-                var encodedPayload = Encoding.UTF8.GetBytes(jwt.EncodedHeader + "." + jwt.EncodedPayload);
-                var sig = Base64UrlEncoder.DecodeBytes(jwt.EncodedSignature);
-                var jwk = new JsonWebKey(jwkJson);
-                var verifier = jwk.CryptoProviderFactory.CreateForVerifying(jwk, jwt.Alg);
-                var isValid = verifier.Verify(encodedPayload, sig);
-                return isValid;
+                try
+                {
+                    var encodedPayload = Encoding.UTF8.GetBytes(jwt.EncodedHeader + "." + jwt.EncodedPayload);
+                    var sig = Base64UrlEncoder.DecodeBytes(jwt.EncodedSignature);
+                    var jwk = new JsonWebKey(jwkJson);
+                    // The tokens are bound to the thumbprint of the JWK, the signature must be checked with the same public key.
+                    if (!jwk.CanComputeJwkThumbprint()) return false;
+                    var verificationKey = jwk.ToSignatureVerificationKey();
+                    var verifier = verificationKey.CryptoProviderFactory.CreateForVerifying(verificationKey, jwt.Alg);
+                    try
+                    {
+                        return verifier.Verify(encodedPayload, sig);
+                    }
+                    finally
+                    {
+                        verificationKey.CryptoProviderFactory.ReleaseSignatureProvider(verifier);
+                    }
+                }
+                catch
+                {
+                    return false;
+                }
             }
         }
 

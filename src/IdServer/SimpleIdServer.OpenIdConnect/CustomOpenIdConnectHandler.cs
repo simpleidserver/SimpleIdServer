@@ -663,7 +663,7 @@ namespace SimpleIdServer.OpenIdConnect
                     ValidateAudience = false,
                     ValidateIssuer = false,
                     ValidateLifetime = false,
-                    IssuerSigningKey = jsonWebKey
+                    IssuerSigningKey = jsonWebKey.ToSignatureVerificationKey()
                 });
                 if (!validationResult.IsValid)
                     return new AuthorizationExtractionResult { IsValid = false, ErrorResult = CustomHandlerRequestResults.ResponseSignatureIsInvalid };

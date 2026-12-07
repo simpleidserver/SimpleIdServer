@@ -3,6 +3,7 @@
 
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using SimpleIdServer.DPoP;
 using SimpleIdServer.OpenidFederation.Apis.OpenidFederation;
 using SimpleIdServer.OpenidFederation.Resources;
 
@@ -73,7 +74,7 @@ public class OpenidTrustChain
             ValidateIssuer = false,
             ValidateLifetime = false,
             ValidateAudience = false,
-            IssuerSigningKey = jsonWebKey
+            IssuerSigningKey = jsonWebKey.ToSignatureVerificationKey()
         });
         return validationResult.IsValid;
     }

@@ -3,6 +3,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using SimpleIdServer.DPoP;
 using SimpleIdServer.IdServer.Domains;
 using SimpleIdServer.IdServer.Exceptions;
 using SimpleIdServer.IdServer.Helpers;
@@ -74,7 +75,7 @@ namespace SimpleIdServer.IdServer.Authenticate.Handlers
                 ValidateAudience = false,
                 ValidateIssuer = false,
                 ValidateLifetime = false,
-                IssuerSigningKey = jsonWebKey
+                IssuerSigningKey = jsonWebKey.ToSignatureVerificationKey()
             });
             if (!validationResult.IsValid) throw new OAuthException(errorCode, validationResult.Exception.ToString());
             ValidateJwsPayLoad(token, expectedIssuer, errorCode);
