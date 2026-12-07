@@ -3,6 +3,7 @@
 using FormBuilder.Stores;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using SimpleIdServer.IdServer.Exceptions;
 using SimpleIdServer.IdServer.Jwt;
 using SimpleIdServer.IdServer.Stores;
 using System;
@@ -27,6 +28,16 @@ public class TemplatesController : BaseController
     public async Task<IActionResult> GetActive([FromRoute] string prefix, CancellationToken cancellationToken)
     {
         prefix = prefix ?? Constants.DefaultRealm;
+        try
+        {
+            await CheckAccessToken(prefix, Config.DefaultScopes.Templates.Name);
+        }
+        catch (OAuthException ex)
+        {
+            _logger.LogError(ex.ToString());
+            return BuildError(ex);
+        }
+
         var template = await _templateStore.GetActive(prefix, cancellationToken);
         if (template == null)
         {
@@ -40,6 +51,16 @@ public class TemplatesController : BaseController
     public async Task<IActionResult> GetAll([FromRoute] string prefix, CancellationToken cancellationToken)
     {
         prefix = prefix ?? Constants.DefaultRealm;
+        try
+        {
+            await CheckAccessToken(prefix, Config.DefaultScopes.Templates.Name);
+        }
+        catch (OAuthException ex)
+        {
+            _logger.LogError(ex.ToString());
+            return BuildError(ex);
+        }
+
         var templates = await _templateStore.GetAll(prefix, cancellationToken);
         return new OkObjectResult(templates);
     }

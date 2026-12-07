@@ -402,6 +402,7 @@ namespace SimpleIdServer.Scim.Domains
                 Created = Created,
                 LastModified = LastModified,
                 DisplayName = DisplayName,
+                RealmName = RealmName,
                 FlatAttributes = FlatAttributes.Select(a => (SCIMRepresentationAttribute)a.Clone()).ToList(),
                 Schemas = Schemas.Select(a => (SCIMSchema)a.Clone()).ToList()
             };

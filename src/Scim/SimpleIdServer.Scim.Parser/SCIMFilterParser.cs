@@ -33,6 +33,56 @@ namespace SimpleIdServer.Scim.Parser
             return scimExpression;
         }
 
+        /// <summary>
+        /// Refuse a filter (or a sort) which relies on an attribute that cannot be returned to the client.
+        /// Otherwise its value can be deduced from the representations which are returned.
+        /// </summary>
+        public static void CheckFilterIsReadable(SCIMExpression expression)
+        {
+            switch (expression)
+            {
+                case SCIMLogicalExpression logicalExpression:
+                    CheckFilterIsReadable(logicalExpression.LeftExpression);
+                    CheckFilterIsReadable(logicalExpression.RightExpression);
+                    break;
+                case SCIMNotExpression notExpression:
+                    CheckFilterIsReadable(notExpression.Content);
+                    break;
+                case SCIMPresentExpression presentExpression:
+                    CheckFilterIsReadable(presentExpression.Content);
+                    break;
+                case SCIMComparisonExpression comparisonExpression:
+                    CheckFilterIsReadable(comparisonExpression.LeftExpression);
+                    break;
+                case SCIMAttributeExpression attributeExpression:
+                    for (var attr = attributeExpression; attr != null; attr = attr.Child)
+                    {
+                        if (attr.SchemaAttribute != null && !attr.SchemaAttribute.IsReadable())
+                        {
+                            throw new SCIMFilterException(string.Format(Global.AttributeNotFilterable, attr.SchemaAttribute.FullPath));
+                        }
+                    }
+
+                    CheckProjectionIsReadable(attributeExpression);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// An attribute which cannot be returned can be present in the 'attributes' and 'excludedAttributes' parameters, it has no effect.
+        /// But it cannot be used by their filters, for example : emails[type eq "work"].
+        /// </summary>
+        public static void CheckProjectionIsReadable(SCIMAttributeExpression expression)
+        {
+            for (var attr = expression; attr != null; attr = attr.Child)
+            {
+                if (attr is SCIMComplexAttributeExpression complexAttribute)
+                {
+                    CheckFilterIsReadable(complexAttribute.GroupingFilter);
+                }
+            }
+        }
+
         private static void Parse(SCIMExpression expression, ICollection<SCIMSchemaAttribute> scimSchemaAttributes, ICollection<SCIMSchema> schemas)
         {
             var compAttrExpression = expression as SCIMComparisonExpression;

@@ -136,8 +136,7 @@ namespace SimpleIdServer.Scim.Domains
 
         public bool IsReadable(bool isGetRequest = false)
         {
-            if (SchemaAttribute.Returned == SCIMSchemaAttributeReturned.NEVER
-                || SchemaAttribute.Mutability == SCIMSchemaAttributeMutabilities.WRITEONLY
+            if (!SchemaAttribute.IsReadable()
                 || SchemaAttribute.Returned == SCIMSchemaAttributeReturned.REQUEST && isGetRequest)
             {
                 return false;

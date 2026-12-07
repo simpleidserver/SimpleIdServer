@@ -61,7 +61,17 @@ public class RegistrationWorkflowsController : BaseController
 	[HttpGet]
 	public async Task<IActionResult> GetAll([FromRoute] string prefix, CancellationToken cancellationToken)
 	{
-		prefix = prefix ?? Constants.DefaultRealm;
+        prefix = prefix ?? Constants.DefaultRealm;
+        try
+        {
+            await CheckAccessToken(prefix, Config.DefaultScopes.RegistrationWorkflows.Name);
+        }
+        catch (OAuthException ex)
+        {
+            _logger.LogError(ex.ToString());
+            return BuildError(ex);
+        }
+
         var registrationWorkflows = await _registrationWorkflowRepository.GetAll(prefix, cancellationToken);
 		return new OkObjectResult(registrationWorkflows.Select(r => Build(r)));
 	}
@@ -70,7 +80,17 @@ public class RegistrationWorkflowsController : BaseController
     public async Task<IActionResult> Get([FromRoute] string prefix, string id, CancellationToken cancellationToken)
     {
         prefix = prefix ?? Constants.DefaultRealm;
-		var registrationWorkflow = await _registrationWorkflowRepository.Get(prefix, id, cancellationToken);
+        try
+        {
+            await CheckAccessToken(prefix, Config.DefaultScopes.RegistrationWorkflows.Name);
+        }
+        catch (OAuthException ex)
+        {
+            _logger.LogError(ex.ToString());
+            return BuildError(ex);
+        }
+
+        var registrationWorkflow = await _registrationWorkflowRepository.Get(prefix, id, cancellationToken);
 		if (registrationWorkflow == null) return BuildError(HttpStatusCode.NotFound, ErrorCodes.NOT_FOUND, Global.UnknownRegistrationWorkflow);
 		return new OkObjectResult(Build(registrationWorkflow));
     }

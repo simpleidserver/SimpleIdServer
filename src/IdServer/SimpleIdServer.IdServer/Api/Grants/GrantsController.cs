@@ -3,7 +3,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using SimpleIdServer.IdServer.Exceptions;
-using SimpleIdServer.IdServer.Helpers;
 using SimpleIdServer.IdServer.Jwt;
 using SimpleIdServer.IdServer.Resources;
 using SimpleIdServer.IdServer.Stores;
@@ -18,33 +17,30 @@ namespace SimpleIdServer.IdServer.Api.Grants
     {
         private readonly ITokenRepository _tokenRepository;
         private readonly IGrantRepository _grantRepository;
-        private readonly IGrantedTokenHelper _grantedTokenHelper;
         private readonly ITransactionBuilder _transactionBuilder;
 
         public GrantsController(
             ITokenRepository tokenRepository,
             IGrantRepository grantRepository, 
-            IGrantedTokenHelper grantedTokenHelper,
             ITransactionBuilder transactionBuilder,
             IJwtBuilder jwtBuilder) : base(tokenRepository, jwtBuilder)
         {
             _tokenRepository = tokenRepository;
             _grantRepository = grantRepository;
-            _grantedTokenHelper = grantedTokenHelper;
             _transactionBuilder = transactionBuilder;
         }
 
         [HttpGet]
-        public async Task<IActionResult> Get(string id, CancellationToken cancellationToken)
+        public async Task<IActionResult> Get([FromRoute] string prefix, string id, CancellationToken cancellationToken)
         {
+            prefix = prefix ?? Constants.DefaultRealm;
             try
             {
                 var bearerToken = ExtractBearerToken();
                 var grant = await _grantRepository.Get(id, cancellationToken);
                 if (grant == null) return BuildError(HttpStatusCode.NotFound, ErrorCodes.INVALID_TARGET, string.Format(Global.UnknownGrant, id));
                 if (grant.Status == Domains.ConsentStatus.PENDING) return BuildError(HttpStatusCode.NotFound, ErrorCodes.INVALID_TARGET, Global.GrantIsNotAccepted);
-                var token = await _grantedTokenHelper.GetAccessToken(bearerToken, cancellationToken);
-                if (token == null) return BuildError(HttpStatusCode.Unauthorized, ErrorCodes.INVALID_TOKEN, Global.UnknownAccessToken);
+                var (token, _) = await CheckAccessToken(prefix, accessToken: bearerToken);
                 var scopes = token.Claims.Where(c => c.Type == "scope").Select(c => c.Value).ToList();
                 if (!scopes.Contains(Config.DefaultScopes.GrantManagementQuery.Name)) return BuildError(HttpStatusCode.Unauthorized, ErrorCodes.INVALID_TOKEN, Global.InvalidAccessTokenScope);
                 var clientId = token.Claims.FirstOrDefault(c => c.Type == OpenIdConnectParameterNames.ClientId)?.Value;
@@ -58,8 +54,9 @@ namespace SimpleIdServer.IdServer.Api.Grants
         }
 
         [HttpDelete]
-        public async Task<IActionResult> Revoke(string id, CancellationToken cancellationToken)
+        public async Task<IActionResult> Revoke([FromRoute] string prefix, string id, CancellationToken cancellationToken)
         {
+            prefix = prefix ?? Constants.DefaultRealm;
             try
             {
                 using (var transaction = _transactionBuilder.Build())
@@ -67,8 +64,7 @@ namespace SimpleIdServer.IdServer.Api.Grants
                     var bearerToken = ExtractBearerToken();
                     var grant = await _grantRepository.Get(id, cancellationToken);
                     if (grant == null) return BuildError(HttpStatusCode.NotFound, ErrorCodes.INVALID_TARGET, string.Format(Global.UnknownAuthMethods, id));
-                    var token = await _grantedTokenHelper.GetAccessToken(bearerToken, cancellationToken);
-                    if (token == null) return BuildError(HttpStatusCode.Unauthorized, ErrorCodes.INVALID_TOKEN, Global.UnknownAccessToken);
+                    var (token, _) = await CheckAccessToken(prefix, accessToken: bearerToken);
                     var scopes = token.Claims.Where(c => c.Type == "scope").Select(c => c.Value).ToList();
                     if (!scopes.Contains(Config.DefaultScopes.GrantManagementRevoke.Name)) return BuildError(HttpStatusCode.Unauthorized, ErrorCodes.INVALID_TOKEN, Global.InvalidAccessTokenScope);
                     var clientId = token.Claims.FirstOrDefault(c => c.Type == OpenIdConnectParameterNames.ClientId)?.Value;

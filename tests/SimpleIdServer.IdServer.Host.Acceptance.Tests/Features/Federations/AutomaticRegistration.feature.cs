@@ -104,53 +104,53 @@ this.ScenarioInitialize(scenarioInfo);
 #line 5
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table150 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table156 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table150.AddRow(new string[] {
+                table156.AddRow(new string[] {
                             "redirect_uri",
                             "https://openid.sunet.se/rp/callback"});
-                table150.AddRow(new string[] {
+                table156.AddRow(new string[] {
                             "response_type",
                             "code"});
-                table150.AddRow(new string[] {
+                table156.AddRow(new string[] {
                             "scope",
                             "openid profile"});
-                table150.AddRow(new string[] {
+                table156.AddRow(new string[] {
                             "client_id",
                             "http://rp.com"});
-                table150.AddRow(new string[] {
+                table156.AddRow(new string[] {
                             "state",
                             "state"});
 #line 7
- testRunner.And("build JWS request object for Relying Party", ((string)(null)), table150, "And ");
+ testRunner.And("build JWS request object for Relying Party", ((string)(null)), table156, "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table151 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table157 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table151.AddRow(new string[] {
+                table157.AddRow(new string[] {
                             "iss",
                             "http://rp.com"});
-                table151.AddRow(new string[] {
+                table157.AddRow(new string[] {
                             "sub",
                             "http://rp.com"});
-                table151.AddRow(new string[] {
+                table157.AddRow(new string[] {
                             "aud",
                             "https://localhost:8080/token"});
 #line 15
- testRunner.And("build client assertion for Relying Party", ((string)(null)), table151, "And ");
+ testRunner.And("build client assertion for Relying Party", ((string)(null)), table157, "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table152 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table158 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table152.AddRow(new string[] {
+                table158.AddRow(new string[] {
                             "client_id",
                             "http://rp.com"});
-                table152.AddRow(new string[] {
+                table158.AddRow(new string[] {
                             "request",
                             "$request$"});
 #line 21
- testRunner.When("execute HTTP GET request \'https://localhost:8080/authorization\'", ((string)(null)), table152, "When ");
+ testRunner.When("execute HTTP GET request \'https://localhost:8080/authorization\'", ((string)(null)), table158, "When ");
 #line hidden
 #line 26
  testRunner.And("extract parameter \'code\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -158,29 +158,29 @@ this.ScenarioInitialize(scenarioInfo);
 #line 27
  testRunner.And("extract parameter \'state\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table153 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table159 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table153.AddRow(new string[] {
+                table159.AddRow(new string[] {
                             "client_id",
                             "http://rp.com"});
-                table153.AddRow(new string[] {
+                table159.AddRow(new string[] {
                             "grant_type",
                             "authorization_code"});
-                table153.AddRow(new string[] {
+                table159.AddRow(new string[] {
                             "code",
                             "$code$"});
-                table153.AddRow(new string[] {
+                table159.AddRow(new string[] {
                             "redirect_uri",
                             "https://openid.sunet.se/rp/callback"});
-                table153.AddRow(new string[] {
+                table159.AddRow(new string[] {
                             "client_assertion_type",
                             "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"});
-                table153.AddRow(new string[] {
+                table159.AddRow(new string[] {
                             "client_assertion",
                             "$clientAssertion$"});
 #line 29
- testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table153, "And ");
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table159, "And ");
 #line hidden
 #line 38
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -219,53 +219,53 @@ this.ScenarioInitialize(scenarioInfo);
 #line 44
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table154 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table160 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table154.AddRow(new string[] {
+                table160.AddRow(new string[] {
                             "redirect_uri",
                             "https://openid.sunet.se/rp/callback"});
-                table154.AddRow(new string[] {
+                table160.AddRow(new string[] {
                             "response_type",
                             "code"});
-                table154.AddRow(new string[] {
+                table160.AddRow(new string[] {
                             "scope",
                             "openid profile"});
-                table154.AddRow(new string[] {
+                table160.AddRow(new string[] {
                             "client_id",
                             "http://rp.com"});
-                table154.AddRow(new string[] {
+                table160.AddRow(new string[] {
                             "state",
                             "state"});
 #line 46
- testRunner.And("build JWS request object for Relying Party", ((string)(null)), table154, "And ");
+ testRunner.And("build JWS request object for Relying Party", ((string)(null)), table160, "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table155 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table161 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table155.AddRow(new string[] {
+                table161.AddRow(new string[] {
                             "iss",
                             "http://rp.com"});
-                table155.AddRow(new string[] {
+                table161.AddRow(new string[] {
                             "sub",
                             "http://rp.com"});
-                table155.AddRow(new string[] {
+                table161.AddRow(new string[] {
                             "aud",
                             "https://localhost:8080/token"});
 #line 54
- testRunner.And("build client assertion for Relying Party", ((string)(null)), table155, "And ");
+ testRunner.And("build client assertion for Relying Party", ((string)(null)), table161, "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table156 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table162 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table156.AddRow(new string[] {
+                table162.AddRow(new string[] {
                             "client_id",
                             "http://rp.com"});
-                table156.AddRow(new string[] {
+                table162.AddRow(new string[] {
                             "request",
                             "$request$"});
 #line 60
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table156, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table162, "When ");
 #line hidden
 #line 65
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -273,17 +273,17 @@ this.ScenarioInitialize(scenarioInfo);
 #line 66
  testRunner.And("extract parameter \'request_uri\' from JSON body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table157 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table163 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table157.AddRow(new string[] {
+                table163.AddRow(new string[] {
                             "client_id",
                             "http://rp.com"});
-                table157.AddRow(new string[] {
+                table163.AddRow(new string[] {
                             "request_uri",
                             "$request_uri$"});
 #line 68
- testRunner.And("execute HTTP GET request \'https://localhost:8080/authorization\'", ((string)(null)), table157, "And ");
+ testRunner.And("execute HTTP GET request \'https://localhost:8080/authorization\'", ((string)(null)), table163, "And ");
 #line hidden
 #line 73
  testRunner.And("extract parameter \'code\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -291,29 +291,29 @@ this.ScenarioInitialize(scenarioInfo);
 #line 74
  testRunner.And("extract parameter \'state\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table158 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table164 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table158.AddRow(new string[] {
+                table164.AddRow(new string[] {
                             "client_id",
                             "http://rp.com"});
-                table158.AddRow(new string[] {
+                table164.AddRow(new string[] {
                             "grant_type",
                             "authorization_code"});
-                table158.AddRow(new string[] {
+                table164.AddRow(new string[] {
                             "code",
                             "$code$"});
-                table158.AddRow(new string[] {
+                table164.AddRow(new string[] {
                             "redirect_uri",
                             "https://openid.sunet.se/rp/callback"});
-                table158.AddRow(new string[] {
+                table164.AddRow(new string[] {
                             "client_assertion_type",
                             "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"});
-                table158.AddRow(new string[] {
+                table164.AddRow(new string[] {
                             "client_assertion",
                             "$clientAssertion$"});
 #line 76
- testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table158, "And ");
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table164, "And ");
 #line hidden
 #line 85
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

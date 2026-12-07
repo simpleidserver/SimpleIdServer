@@ -329,6 +329,11 @@ namespace SimpleIdServer.Scim.Api
                 _logger.LogError(ex, ex.Message);
                 return this.BuildError(HttpStatusCode.BadRequest, ex.Message, SCIMConstants.ErrorSCIMTypes.InvalidValue);
             }
+            catch (SCIMFilterException ex)
+            {
+                _logger.LogError(ex, ex.Message);
+                return this.BuildError(HttpStatusCode.BadRequest, ex.Message, SCIMConstants.ErrorSCIMTypes.InvalidFilter);
+            }
             catch (SCIMNotFoundException ex)
             {
                 _logger.LogError(ex, ex.Message);
@@ -631,7 +636,9 @@ namespace SimpleIdServer.Scim.Api
 
         private async Task<RealmStatus> CheckRealm(string realm, CancellationToken cancellationToken)
         {
-            if (string.IsNullOrWhiteSpace(realm)) return RealmStatus.AUTHORIZED;
+            if (!_options.EnableRealm) return RealmStatus.AUTHORIZED;
+            // A blank realm (for example '/%20/Users') must be rejected, because the repositories don't filter by realm when it is blank.
+            if (string.IsNullOrWhiteSpace(realm)) return RealmStatus.UNKNOWN;
             var nameIdentifier = User.Claims.SingleOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
             if (nameIdentifier == null) return RealmStatus.UNKNOWN;
             var existingRealm = await _realmRepository.Get(realm, cancellationToken);

@@ -33,6 +33,7 @@ namespace SimpleIdServer.Scim.Helpers
         {
             var result = new RepresentationSyncResult();
             var sync = new List<RepresentationSyncResult>();
+            var realm = newSourceScimRepresentation.RealmName;
             if (!attributeMappings.Any()) sync.Add(result);
 
             var mappedSchemas = (await _scimSchemaCommandRepository.FindSCIMSchemaByResourceTypes(attributeMappings.Select(a => a.TargetResourceType).Union(attributeMappings.Select(a => a.SourceResourceType)).Distinct())).ToList();
@@ -74,10 +75,12 @@ namespace SimpleIdServer.Scim.Helpers
                     if (targetAttributeValue != null)
                     {
                         result = new RepresentationSyncResult();
+                        // Not filtered by realm, so that the references created before the realms were isolated can be removed.
                         var paginatedResult = await _scimRepresentationCommandRepository.FindGraphAttributes(idsToBeRemoved, new List<string> { newSourceScimRepresentation.Id }, targetAttributeValue.Id);
                         result.RemoveReferenceAttributes(paginatedResult);
 
-                        var referencedAttrLst = SCIMRepresentation.BuildHierarchicalAttributes(await _scimRepresentationCommandRepository.FindGraphAttributes(newIds, new List<string> { newSourceScimRepresentation.Id }, targetAttributeValue.Id));
+                        var referencedAttrs = await FilterByRealm(realm, await _scimRepresentationCommandRepository.FindGraphAttributes(newIds, new List<string> { newSourceScimRepresentation.Id }, targetAttributeValue.Id));
+                        var referencedAttrLst = SCIMRepresentation.BuildHierarchicalAttributes(referencedAttrs);
                         // Change indirect to direct.
                         foreach (var referencedAttr in referencedAttrLst)
                         {
@@ -93,7 +96,7 @@ namespace SimpleIdServer.Scim.Helpers
 
                         // Add reference attributes.
                         var missingReferenceAttributes = newIds.Where(i => !referencedAttrLst.Any(r => r.RepresentationId == i)).ToList();
-                        var referencedRepresentations = (await _scimRepresentationCommandRepository.FindRepresentations(missingReferenceAttributes)).Where(r => r.ResourceType == attributeMapping.TargetResourceType);
+                        var referencedRepresentations = (await FindRepresentations(realm, missingReferenceAttributes)).Where(r => r.ResourceType == attributeMapping.TargetResourceType);
                         foreach(var missingReferenceAttribute in missingReferenceAttributes)
                         {
                             var referencedRepresentation = referencedRepresentations.SingleOrDefault(r => r.Id == missingReferenceAttribute);
@@ -120,7 +123,7 @@ namespace SimpleIdServer.Scim.Helpers
                 {
                     var sourceAttribute = schema.GetAttributeById(attributeMapping.SourceAttributeId);
                     // Update the type.
-                    var referencedRepresentations = (await _scimRepresentationCommandRepository.FindRepresentations(newIds)).Where(r => r.ResourceType == attributeMapping.TargetResourceType);
+                    var referencedRepresentations = (await FindRepresentations(realm, newIds)).Where(r => r.ResourceType == attributeMapping.TargetResourceType);
                     foreach (var referencedRepresentation in referencedRepresentations)
                     {
                         UpdateScimRepresentation(sync, result, patchOperations, referencedRepresentation, schema, sourceAttribute);
@@ -160,6 +163,7 @@ namespace SimpleIdServer.Scim.Helpers
             // Update 'indirect' references.
             var result = new RepresentationSyncResult();
             var references = new List<RepresentationSyncResult>();
+            var realm = newSourceScimRepresentation.RealmName;
             List<SCIMRepresentation> allParents = null, allSelfChildren = null;
             SCIMSchema targetSchema, sourceSchema;
             SCIMSchemaAttribute parentAttr, valueAttr;
@@ -179,7 +183,7 @@ namespace SimpleIdServer.Scim.Helpers
 
                 if(updateAllReference)
                 {
-                    var propagatedChildren = await _scimRepresentationCommandRepository.FindGraphAttributes(newSourceScimRepresentation.Id, valueAttr.Id);
+                    var propagatedChildren = await FilterByRealm(realm, await _scimRepresentationCommandRepository.FindGraphAttributes(newSourceScimRepresentation.Id, valueAttr.Id));
                     var typeAttrs = propagatedChildren.Where(c => c.SchemaAttributeId == displayAttr.Id && !addedDirectChildrenIds.Contains(c.RepresentationId)).ToList();
                     foreach (var ta in typeAttrs)
                         ta.ValueString = newSourceScimRepresentation.DisplayName;
@@ -246,8 +250,8 @@ namespace SimpleIdServer.Scim.Helpers
                     allIds.AddRange(addedIndirectChildrenIds);
                     allIds.AddRange(removedIndirectChildrenIds);
                     var notRemovedChildrenIds = existingChildrenIds.Except(removedIndirectChildrenIds).ToList();
-                    var indirectChildren = await _scimRepresentationCommandRepository.FindRepresentations(allIds);
-                    var notRemoved = await _scimRepresentationCommandRepository.FindRepresentations(notRemovedChildrenIds);
+                    var indirectChildren = await FindRepresentations(realm, allIds);
+                    var notRemoved = await FindRepresentations(realm, notRemovedChildrenIds);
 
                     var notRemovedChildren = new List<SCIMRepresentation>();
                     notRemovedChildren.AddRange(await GetChildren(notRemoved, selfReferenceAttribute));
@@ -362,7 +366,7 @@ namespace SimpleIdServer.Scim.Helpers
             var result = new RepresentationSyncResult();
             foreach (var record in attrIds)
             {
-                var attrs = await _scimRepresentationCommandRepository.FindGraphAttributes(newSourceScimRepresentation.Id, record.value, cancellationToken: cancellationToken);
+                var attrs = await FilterByRealm(newSourceScimRepresentation.RealmName, await _scimRepresentationCommandRepository.FindGraphAttributes(newSourceScimRepresentation.Id, record.value, cancellationToken: cancellationToken));
                 var displayAttrs = attrs.Where(a => a.SchemaAttributeId == record.display);
                 foreach (var attr in displayAttrs)
                 {
@@ -378,26 +382,27 @@ namespace SimpleIdServer.Scim.Helpers
         {
             var childrenIds = new List<string>();
             await ResolveChildrenIds(scimRepresentations.Select(p => p.Id).ToList(), selfReferenceAttribute, childrenIds);
-            return await _scimRepresentationCommandRepository.FindRepresentations(childrenIds);
+            return await FindRepresentations(scimRepresentations.FirstOrDefault()?.RealmName, childrenIds);
         }
 
         protected virtual async Task<List<SCIMRepresentation>> GetParents(List<SCIMRepresentation> scimRepresentations, SCIMAttributeMapping selfReferenceAttribute) 
         {
             var parentIds = new List<string>();
-            await ResolveParentIds(scimRepresentations.Select(p => p.Id).ToList(), selfReferenceAttribute, parentIds);
-            return await _scimRepresentationCommandRepository.FindRepresentations(parentIds);
+            var realm = scimRepresentations.FirstOrDefault()?.RealmName;
+            await ResolveParentIds(realm, scimRepresentations.Select(p => p.Id).ToList(), selfReferenceAttribute, parentIds);
+            return await FindRepresentations(realm, parentIds);
         }
 
-        private async Task ResolveParentIds(List<string> ids,SCIMAttributeMapping selfReferenceAttribute, List<string> representationIds)
+        private async Task ResolveParentIds(string realm, List<string> ids, SCIMAttributeMapping selfReferenceAttribute, List<string> representationIds)
         {
             var fullPath = $"{selfReferenceAttribute.SourceAttributeSelector}.{SCIMConstants.StandardSCIMReferenceProperties.Value}";
-            var parents = await _scimRepresentationCommandRepository.FindAttributesByExactFullPathAndValues(fullPath, ids, CancellationToken.None);
+            var parents = await FilterByRealm(realm, await _scimRepresentationCommandRepository.FindAttributesByExactFullPathAndValues(fullPath, ids, CancellationToken.None));
             var newParents = parents.Where(p => !representationIds.Contains(p.RepresentationId)).ToList();
             if (!newParents.Any()) return;
             foreach (var parent in newParents)
                 representationIds.Add(parent.RepresentationId);
 
-            await ResolveParentIds(newParents.Select(p => p.RepresentationId).ToList(), selfReferenceAttribute, representationIds);
+            await ResolveParentIds(realm, newParents.Select(p => p.RepresentationId).ToList(), selfReferenceAttribute, representationIds);
         }
 
         private async Task ResolveChildrenIds(List<string> ids, SCIMAttributeMapping selfReferenceAttribute, List<string> representationIds) 
@@ -424,7 +429,7 @@ namespace SimpleIdServer.Scim.Helpers
             ids.AddRange(parentIds);
             var children = new List<List<SCIMRepresentationAttribute>>
             {
-                await _scimRepresentationCommandRepository.FindGraphAttributes(childrenIds, ids, targetAttributeId.Id, sourceRepresentationId: sourceRepresentationId)
+                await FilterByRealm(scimRepresentation.RealmName, await _scimRepresentationCommandRepository.FindGraphAttributes(childrenIds, ids, targetAttributeId.Id, sourceRepresentationId: sourceRepresentationId))
             };
             var allRepresentationIds = children.SelectMany(c => c.Select(a => a.RepresentationId)).Distinct().ToList();
             var parentAttributes = await _scimRepresentationCommandRepository.FindGraphAttributes(allRepresentationIds, parentIds, targetAttributeId.Id);
@@ -570,6 +575,23 @@ namespace SimpleIdServer.Scim.Helpers
             }
 
             return attributes;
+        }
+
+        /// <summary>
+        /// A reference must never cross the boundary of a realm : the representations of the other realms are considered as unknown.
+        /// </summary>
+        private async Task<List<SCIMRepresentation>> FindRepresentations(string realm, List<string> representationIds)
+        {
+            var representations = await _scimRepresentationCommandRepository.FindRepresentations(representationIds);
+            return string.IsNullOrWhiteSpace(realm) ? representations : representations.Where(r => r.RealmName == realm).ToList();
+        }
+
+        private async Task<List<SCIMRepresentationAttribute>> FilterByRealm(string realm, List<SCIMRepresentationAttribute> attributes)
+        {
+            if (string.IsNullOrWhiteSpace(realm) || !attributes.Any()) return attributes;
+            var representations = await FindRepresentations(realm, attributes.Select(a => a.RepresentationId).Distinct().ToList());
+            var representationIds = representations.Select(r => r.Id).ToHashSet();
+            return attributes.Where(a => representationIds.Contains(a.RepresentationId)).ToList();
         }
 
         private static bool IsDisplayName(string name)

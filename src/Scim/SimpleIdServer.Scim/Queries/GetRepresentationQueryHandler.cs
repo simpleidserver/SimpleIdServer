@@ -44,6 +44,7 @@ namespace SimpleIdServer.Scim.Queries
             standardSchemas.AddRange(schemas);
             var includedAttributes = parameter.Attributes == null ? new List<SCIMAttributeExpression>() : parameter.Attributes.Select(a => SCIMFilterParser.Parse(a, standardSchemas)).Cast<SCIMAttributeExpression>().ToList();
             var excludedAttributes = parameter.ExcludedAttributes == null ? new List<SCIMAttributeExpression>() : parameter.ExcludedAttributes.Select(a => SCIMFilterParser.Parse(a, standardSchemas)).Cast<SCIMAttributeExpression>().ToList();
+            foreach (var attribute in includedAttributes.Concat(excludedAttributes)) SCIMFilterParser.CheckProjectionIsReadable(attribute);
             var representation = await _scimRepresentationQueryRepository.FindSCIMRepresentationById(realm, id, resourceType, new GetSCIMResourceParameter { ExcludedAttributes = excludedAttributes, IncludedAttributes = includedAttributes }, cancellationToken);
             if (representation == null)
             {

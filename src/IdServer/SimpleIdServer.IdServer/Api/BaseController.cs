@@ -61,24 +61,28 @@ namespace SimpleIdServer.IdServer.Api
             if(string.IsNullOrWhiteSpace(accessToken))
                 accessToken = ExtractBearerToken();
 
-            var handler = new JsonWebTokenHandler();
             JsonWebToken jwt = null;
-            if(handler.CanReadToken(accessToken))
-            {
-                var extractionResult = _jwtBuilder.ReadSelfIssuedJsonWebToken(realm, accessToken);
-                if (extractionResult.Error != null)
-                    throw new OAuthException(HttpStatusCode.Unauthorized, ErrorCodes.INVALID_REQUEST, extractionResult.Error);
-                if(!string.IsNullOrWhiteSpace(scope) && !extractionResult.Jwt.Claims.Any(c => c.Type == "scope" && c.Value == scope))
-                {
-                    throw new OAuthException(HttpStatusCode.Unauthorized, ErrorCodes.REQUEST_DENIED, Global.UnauthorizedAccessPermissionApi);
-                }
-
-                jwt = extractionResult.Jwt;
-            }
+            if (new JsonWebTokenHandler().CanReadToken(accessToken))
+                jwt = ReadAndCheckJwt(realm, accessToken, scope);
 
             var token = await _tokenRepository.Get(accessToken, CancellationToken.None);
-            if (token == null || token.IsExpired()) throw new OAuthException(HttpStatusCode.Unauthorized, ErrorCodes.INVALID_TOKEN, Global.UnknownAccessToken);
-            return (jwt ?? handler.ReadJsonWebToken(token.Data), token);
+            // The store also contains the refresh tokens, they must not be accepted as access tokens.
+            if (token == null || token.IsExpired() || token.TokenType != TokenResponseParameters.AccessToken)
+                throw new OAuthException(HttpStatusCode.Unauthorized, ErrorCodes.INVALID_TOKEN, Global.UnknownAccessToken);
+
+            // A reference token is only an identifier : the JWT it points to must pass the same checks (issuer, signature, lifetime and scope) as a self-contained token.
+            jwt ??= ReadAndCheckJwt(realm, token.Data, scope);
+            return (jwt, token);
+        }
+
+        private JsonWebToken ReadAndCheckJwt(string realm, string jwt, string scope)
+        {
+            var extractionResult = _jwtBuilder.ReadSelfIssuedJsonWebToken(realm, jwt);
+            if (extractionResult.Error != null)
+                throw new OAuthException(HttpStatusCode.Unauthorized, ErrorCodes.INVALID_REQUEST, extractionResult.Error);
+            if (!string.IsNullOrWhiteSpace(scope) && !extractionResult.Jwt.Claims.Any(c => c.Type == "scope" && c.Value == scope))
+                throw new OAuthException(HttpStatusCode.Unauthorized, ErrorCodes.REQUEST_DENIED, Global.UnauthorizedAccessPermissionApi);
+            return extractionResult.Jwt;
         }
 
         protected bool TryGetIdentityToken(string realm, out JsonWebToken jsonWebToken)

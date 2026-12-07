@@ -487,6 +487,8 @@ namespace SimpleIdServer.Scim.Helpers
             else if (schemaAttributes.Any() && schemaAttributes.Count() == 1)
             {
                 var schemaAttribute = schemaAttributes.First();
+                // The passwords are accepted but never stored.
+                if (schemaAttribute.IsPassword()) return result;
                 switch (schemaAttribute.Type)
                 {
                     case SCIMSchemaAttributeTypes.BOOLEAN:
@@ -737,7 +739,8 @@ namespace SimpleIdServer.Scim.Helpers
         public static ICollection<SCIMRepresentationAttribute> BuildAttributes(JsonArray jArr, SCIMSchemaAttribute schemaAttribute, SCIMSchema schema, bool ignoreUnsupportedCanonicalValues)
         {
             var result = new List<SCIMRepresentationAttribute>();
-            if (schemaAttribute.Mutability == SCIMSchemaAttributeMutabilities.READONLY)
+            // The passwords are accepted but never stored.
+            if (schemaAttribute.Mutability == SCIMSchemaAttributeMutabilities.READONLY || schemaAttribute.IsPassword())
             {
                 return result;
             }

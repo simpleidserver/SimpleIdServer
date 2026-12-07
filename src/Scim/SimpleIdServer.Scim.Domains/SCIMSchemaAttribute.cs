@@ -81,6 +81,19 @@ namespace SimpleIdServer.Scim.Domains
         /// </summary>
         public ICollection<int> DefaultValueInt { get; set; }
 
+        /// <summary>
+        /// Is it the password attribute defined in RFC 7643, section 4.1.1.
+        /// Its value is never stored nor returned, whatever the characteristics declared by the schema, because a schema saved by an old version can declare it as readable.
+        /// </summary>
+        public bool IsPassword() => string.Equals(FullPath, "password", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Can the value be disclosed to the clients.
+        /// </summary>
+        public bool IsReadable() => !IsPassword()
+            && Returned != SCIMSchemaAttributeReturned.NEVER
+            && Mutability != SCIMSchemaAttributeMutabilities.WRITEONLY;
+
         public object Clone()
         {
             return new SCIMSchemaAttribute(Id)

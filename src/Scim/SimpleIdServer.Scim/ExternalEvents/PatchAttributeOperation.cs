@@ -23,7 +23,8 @@ public class PatchAttributeOperation
 
     public static List<PatchAttributeOperation> Transform(List<SCIMPatchResult> patchOperations)
     {
-        return patchOperations.Select(o => new PatchAttributeOperation
+        // A password stored by an old version must not be published when it is removed.
+        return patchOperations.Where(o => !o.Attr.SchemaAttribute.IsPassword()).Select(o => new PatchAttributeOperation
         {
             Operation = o.Operation,
             Path = o.Path,

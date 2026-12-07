@@ -40,7 +40,7 @@ namespace SimpleIdServer.Scim.Domains
                 .AddStringAttribute("locale")
                 .AddStringAttribute("timezone")
                 .AddBooleanAttribute("active")
-                .AddStringAttribute("password")
+                .AddStringAttribute("password", mutability: SCIMSchemaAttributeMutabilities.WRITEONLY, returned: SCIMSchemaAttributeReturned.NEVER)
                 .AddComplexAttribute("emails", callback: c =>
                 {
                     c.AddStringAttribute("value");

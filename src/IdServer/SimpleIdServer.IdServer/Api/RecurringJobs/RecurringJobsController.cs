@@ -48,8 +48,19 @@ public class RecurringJobsController : BaseController
     }
 
     [HttpGet]
-    public async Task<IActionResult> Get(CancellationToken cancellationToken)
+    public async Task<IActionResult> Get([FromRoute] string prefix, CancellationToken cancellationToken)
     {
+        prefix = prefix ?? Constants.DefaultRealm;
+        try
+        {
+            await CheckAccessToken(prefix, Config.DefaultScopes.RecurringJobs.Name);
+        }
+        catch (OAuthException ex)
+        {
+            _logger.LogError(ex.ToString());
+            return BuildError(ex);
+        }
+
         using (var connection = _jobStorage.GetConnection())
         {
             var recurringJobs = connection.GetRecurringJobs();
@@ -71,8 +82,19 @@ public class RecurringJobsController : BaseController
     }
 
     [HttpGet]
-    public IActionResult GetLastFailedJobs([FromRoute] string prefix)
+    public async Task<IActionResult> GetLastFailedJobs([FromRoute] string prefix)
     {
+        prefix = prefix ?? Constants.DefaultRealm;
+        try
+        {
+            await CheckAccessToken(prefix, Config.DefaultScopes.RecurringJobs.Name);
+        }
+        catch (OAuthException ex)
+        {
+            _logger.LogError(ex.ToString());
+            return BuildError(ex);
+        }
+
         var result = _monitoringApi.FailedJobs(0, 100).Select(j => new FailedJobResult
         {
             ExceptionDetails = j.Value.ExceptionDetails,

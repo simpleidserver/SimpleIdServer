@@ -51,7 +51,7 @@ Scenario: only the same client can query the grant
 
 	And extract parameter 'code' from redirect url
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value        			|
 	| client_id     | fortyEightClient      |
 	| client_secret | password     			|
@@ -71,3 +71,43 @@ Scenario: only the same client can query the grant
 	Then HTTP status code equals to '401'
 	And JSON 'error'='invalid_token'
 	And JSON 'error_description'='the client fortyEightClient is not authorized to access to perform operations on the grant'
+
+Scenario: expired access token cannot be used to query a grant
+	When execute HTTP POST request 'http://localhost/token'
+	| Key           | Value                                          |
+	| client_id     | seventyNineClient                              |
+	| client_secret | password                                       |
+	| scope         | grant_management_query grant_management_revoke |
+	| grant_type    | client_credentials                             |
+
+	And extract JSON from body
+	And extract parameter '$.access_token' from JSON body into 'accessToken'
+
+	And execute HTTP GET request 'http://localhost/grants/expiredTokenConsentId'
+	| Key           | Value                |
+	| Authorization | Bearer $accessToken$ |
+
+	And extract JSON from body
+
+	Then HTTP status code equals to '401'
+	And JSON 'error'='invalid_request'
+
+Scenario: expired access token cannot be used to revoke a grant
+	When execute HTTP POST request 'http://localhost/token'
+	| Key           | Value                                          |
+	| client_id     | seventyNineClient                              |
+	| client_secret | password                                       |
+	| scope         | grant_management_query grant_management_revoke |
+	| grant_type    | client_credentials                             |
+
+	And extract JSON from body
+	And extract parameter '$.access_token' from JSON body into 'accessToken'
+
+	And execute HTTP DELETE request 'http://localhost/grants/expiredTokenConsentId'
+	| Key           | Value                |
+	| Authorization | Bearer $accessToken$ |
+
+	And extract JSON from body
+
+	Then HTTP status code equals to '401'
+	And JSON 'error'='invalid_request'

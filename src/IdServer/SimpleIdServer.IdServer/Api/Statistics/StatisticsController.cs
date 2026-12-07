@@ -1,6 +1,7 @@
 ﻿// Copyright (c) SimpleIdServer. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 using Microsoft.AspNetCore.Mvc;
+using SimpleIdServer.IdServer.Exceptions;
 using SimpleIdServer.IdServer.Jwt;
 using SimpleIdServer.IdServer.Stores;
 using System;
@@ -32,6 +33,15 @@ public class StatisticsController : BaseController
     public async Task<IActionResult> Get([FromRoute] string prefix, CancellationToken cancellationToken)
     {
         prefix = prefix ?? Constants.DefaultRealm;
+        try
+        {
+            await CheckAccessToken(prefix, Config.DefaultScopes.Auditing.Name);
+        }
+        catch (OAuthException ex)
+        {
+            return BuildError(ex);
+        }
+
         var currentDate = DateTime.UtcNow.Date;
         var nbUsers = await _userRepository.NbUsers(prefix, cancellationToken);
         var nbClients = await _clientRepository.NbClients(prefix, cancellationToken);

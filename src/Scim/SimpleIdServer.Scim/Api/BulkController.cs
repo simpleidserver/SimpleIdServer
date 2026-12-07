@@ -69,7 +69,8 @@ namespace SimpleIdServer.Scim.Api
         public async virtual Task<IActionResult> Index([FromBody] BulkParameter bulk)
         {
             var json = JsonSerializer.Serialize(bulk);
-            _logger.LogInformation(string.Format(Global.StartBulk, json));
+            // The data of the operations are not logged because they can contain passwords.
+            _logger.LogInformation(string.Format(Global.StartBulk, JsonSerializer.Serialize(bulk?.Operations?.Select(o => new { Method = o?.HttpMethod, Path = o?.Path }))));
             try
             {
                 CheckParameter(bulk);

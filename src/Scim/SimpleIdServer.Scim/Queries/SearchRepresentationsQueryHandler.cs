@@ -57,6 +57,10 @@ namespace SimpleIdServer.Scim.Queries
             standardSchemas.AddRange(schemas);
             var includedAttributes = searchRequest.Attributes == null ? new List<SCIMAttributeExpression>() : searchRequest.Attributes.Select(a => SCIMFilterParser.Parse(a, standardSchemas)).Cast<SCIMAttributeExpression>().ToList();
             var excludedAttributes = searchRequest.ExcludedAttributes == null ? new List<SCIMAttributeExpression>() : searchRequest.ExcludedAttributes.Select(a => SCIMFilterParser.Parse(a, standardSchemas)).Cast<SCIMAttributeExpression>().ToList();
+            var filter = SCIMFilterParser.Parse(searchRequest.Filter, schemas);
+            SCIMFilterParser.CheckFilterIsReadable(filter);
+            SCIMFilterParser.CheckFilterIsReadable(sortByFilter);
+            foreach (var attribute in includedAttributes.Concat(excludedAttributes)) SCIMFilterParser.CheckProjectionIsReadable(attribute);
             var result = await _scimRepresentationQueryRepository.FindSCIMRepresentations(new SearchSCIMRepresentationsParameter(
                 realm,
                 schemas.Select(s => s.Id).ToList(),
@@ -65,7 +69,7 @@ namespace SimpleIdServer.Scim.Queries
                 searchRequest.Count.Value, 
                 sortByFilter, 
                 searchRequest.SortOrder, 
-                SCIMFilterParser.Parse(searchRequest.Filter, schemas), 
+                filter,
                 includedAttributes, 
                 excludedAttributes), cancellationToken);
             var representations = result.Content.ToList();

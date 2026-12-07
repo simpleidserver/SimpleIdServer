@@ -38,8 +38,10 @@ public class ErrorMessagesController : BaseController
     [HttpGet]
     public async Task<IActionResult> Relaunch([FromRoute] string prefix, string id, CancellationToken cancellationToken)
     {
+        prefix = prefix ?? Constants.DefaultRealm;
         try
         {
+            await CheckAccessToken(prefix, Config.DefaultScopes.Provisioning.Name);
             using (var transaction = _transactionBuilder.Build())
             {
                 var messageBusError = await _messageBusErrorStore.Get(id, cancellationToken);
@@ -60,6 +62,16 @@ public class ErrorMessagesController : BaseController
     [HttpPost]
     public async Task<IActionResult> RelaunchAllByExternalId([FromRoute] string prefix, [FromBody] RelaunchAllErrorMessagesByExternalIdRequest request, CancellationToken cancellationToken)
     {
+        prefix = prefix ?? Constants.DefaultRealm;
+        try
+        {
+            await CheckAccessToken(prefix, Config.DefaultScopes.Provisioning.Name);
+        }
+        catch (OAuthException ex)
+        {
+            return BuildError(ex);
+        }
+
         using (var transaction = _transactionBuilder.Build())
         {
             var errorMessages = await _messageBusErrorStore.GetAllByExternalId(new List<string> { request.ExternalId }, cancellationToken);

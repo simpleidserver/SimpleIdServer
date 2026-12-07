@@ -20,7 +20,7 @@ Scenario: grant is returned when valid access token is passed
 
 	And extract parameter 'code' from redirect url
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value        			|
 	| client_id     | fortySevenClient      |
 	| client_secret | password     			|
@@ -64,7 +64,7 @@ Scenario: grant is returned when a valid refreshed access token is passed
 
 	And extract parameter 'code' from redirect url
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value        			|
 	| client_id     | fortySevenClient      |
 	| client_secret | password     			|
@@ -75,7 +75,7 @@ Scenario: grant is returned when a valid refreshed access token is passed
 	And extract JSON from body
 	And extract parameter '$.refresh_token' from JSON body into 'refreshToken'	
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value            |
 	| grant_type    | refresh_token    |
 	| refresh_token | $refreshToken$   |
@@ -114,7 +114,7 @@ Scenario: revoke a grant and check access token is revoked
 
 	And extract parameter 'code' from redirect url
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value        			|
 	| client_id     | fortySevenClient      |
 	| client_secret | password     			|
@@ -158,7 +158,7 @@ Scenario: merge the authorization_details types and check the grant is updated
 
 	And extract parameter 'code' from redirect url
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value        			|
 	| client_id     | fiftyEightClient      |
 	| client_secret | password     			|
@@ -184,7 +184,7 @@ Scenario: merge the authorization_details types and check the grant is updated
 	
 	And extract parameter 'code' from redirect url
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value        			|
 	| client_id     | fiftyEightClient      |
 	| client_secret | password     			|
@@ -222,7 +222,7 @@ Scenario: merge the permissions consented by the user in the actual request with
 
 	And extract parameter 'code' from redirect url
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value        			|
 	| client_id     | fortySevenClient      |
 	| client_secret | password     			|
@@ -249,7 +249,7 @@ Scenario: merge the permissions consented by the user in the actual request with
 	
 	And extract parameter 'code' from redirect url
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value        			|
 	| client_id     | fortySevenClient      |
 	| client_secret | password     			|
@@ -295,7 +295,7 @@ Scenario: change the grant to be ONLY the permissions requested by the client an
 
 	And extract parameter 'code' from redirect url
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value        			|
 	| client_id     | fortySevenClient      |
 	| client_secret | password     			|
@@ -321,7 +321,7 @@ Scenario: change the grant to be ONLY the permissions requested by the client an
 	
 	And extract parameter 'code' from redirect url
 	
-	And execute HTTP POST request 'https://localhost:8080/token'
+	And execute HTTP POST request 'http://localhost/token'
 	| Key           | Value        			|
 	| client_id     | fortySevenClient      |
 	| client_secret | password     			|

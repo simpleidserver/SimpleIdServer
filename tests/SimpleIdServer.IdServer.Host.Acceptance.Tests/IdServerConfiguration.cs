@@ -122,6 +122,7 @@ public class IdServerConfiguration
             .AddConsent(SimpleIdServer.IdServer.Constants.DefaultRealm, "seventyClient", "openid", "profile", "role", "email")
             .AddConsent(SimpleIdServer.IdServer.Constants.DefaultRealm, "seventyFourClient", "openid", "profile")
             .AddConsent(SimpleIdServer.IdServer.Constants.DefaultRealm, "seventyFiveClient", "admin", "calendar", "offline_access")
+            .AddConsent(SimpleIdServer.IdServer.Constants.DefaultRealm, "seventyNineClient", new string[] { "grant_management_query", "grant_management_revoke" }, new AuthorizationData[0], "expiredTokenConsentId")
             .AddClaim("degreeType", "BachelorDegree")
             .AddClaim("degreeName", "Bachelor of Science and Arts")
             .Build();
@@ -154,7 +155,12 @@ public class IdServerConfiguration
         SimpleIdServer.IdServer.Config.DefaultScopes.Users,
         SimpleIdServer.IdServer.Config.DefaultScopes.Register,
         SimpleIdServer.IdServer.Config.DefaultScopes.Provisioning,
-        SimpleIdServer.IdServer.Config.DefaultScopes.Acrs
+        SimpleIdServer.IdServer.Config.DefaultScopes.Acrs,
+        SimpleIdServer.IdServer.Config.DefaultScopes.RecurringJobs,
+        SimpleIdServer.IdServer.Config.DefaultScopes.Auditing,
+        SimpleIdServer.IdServer.Config.DefaultScopes.Templates,
+        SimpleIdServer.IdServer.Config.DefaultScopes.RegistrationWorkflows,
+        SimpleIdServer.IdServer.Config.DefaultScopes.AuthenticationMethods
     };
 
     public static List<ApiResource> ApiResources = new List<ApiResource>
@@ -239,7 +245,11 @@ public class IdServerConfiguration
             ClientBuilder.BuildCredentialIssuer("seventyTwoClient", "password").IsTransactionCodeRequired().AddScope(UniversityCredential).Build(),
             ClientBuilder.BuildWalletClient("seventyThreeClient", "password").Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("seventyFourClient", "password", null, "http://localhost:8080").DisableConsent().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Profile).Build(),
-            ClientBuilder.BuildTraditionalWebsiteClient("seventyFiveClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().EnableTokenInResponseType().EnableRefreshTokenGrantType().SetRefreshTokenUsage(RefreshTokenUsages.ReUse).ResourceParameterIsRequired().AddScope(AdminScope, CalendarScope, SimpleIdServer.IdServer.Config.DefaultScopes.OfflineAccessScope).Build()
+            ClientBuilder.BuildTraditionalWebsiteClient("seventyFiveClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().EnableTokenInResponseType().EnableRefreshTokenGrantType().SetRefreshTokenUsage(RefreshTokenUsages.ReUse).ResourceParameterIsRequired().AddScope(AdminScope, CalendarScope, SimpleIdServer.IdServer.Config.DefaultScopes.OfflineAccessScope).Build(),
+            ClientBuilder.BuildApiClient("seventySixClient", "password").AddScope(FirstScope, SimpleIdServer.IdServer.Config.DefaultScopes.Users).SetAccessTokenType(AccessTokenTypes.Reference).Build(),
+            ClientBuilder.BuildApiClient("seventySevenClient", "password").AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.Users).SetAccessTokenType(AccessTokenTypes.Reference).SetTokenExpirationTimeInSeconds(-3600).Build(),
+            ClientBuilder.BuildApiClient("seventyEightClient", "password").AddScope(FirstScope, SimpleIdServer.IdServer.Config.DefaultScopes.RecurringJobs, SimpleIdServer.IdServer.Config.DefaultScopes.Auditing, SimpleIdServer.IdServer.Config.DefaultScopes.Templates, SimpleIdServer.IdServer.Config.DefaultScopes.RegistrationWorkflows, SimpleIdServer.IdServer.Config.DefaultScopes.AuthenticationMethods, SimpleIdServer.IdServer.Config.DefaultScopes.Provisioning).Build(),
+            ClientBuilder.BuildApiClient("seventyNineClient", "password").AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.GrantManagementQuery, SimpleIdServer.IdServer.Config.DefaultScopes.GrantManagementRevoke).SetTokenExpirationTimeInSeconds(-3600).Build()
         };
 
     public static List<DeviceAuthCode> DeviceAuthCodes = new List<DeviceAuthCode>

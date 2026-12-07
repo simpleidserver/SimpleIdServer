@@ -31,8 +31,18 @@ namespace SimpleIdServer.IdServer.Api.AuthenticationMethods
         }
 
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll([FromRoute] string prefix)
         {
+            prefix = prefix ?? Constants.DefaultRealm;
+            try
+            {
+                await CheckAccessToken(prefix, Config.DefaultScopes.AuthenticationMethods.Name);
+            }
+            catch (OAuthException ex)
+            {
+                return BuildError(ex);
+            }
+
             var result = _authMethods.Select(a => new AuthenticationMethodResult
             {
                 Id = a.Amr,

@@ -61,6 +61,15 @@ namespace SimpleIdServer.Scim.Parser.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to the attribute {0} cannot be used to filter or sort the resources.
+        /// </summary>
+        internal static string AttributeNotFilterable {
+            get {
+                return ResourceManager.GetString("AttributeNotFilterable", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to logical expression is not well formatted.
         /// </summary>
         internal static string BadLogicalExpression {
