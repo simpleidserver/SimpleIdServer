@@ -1,6 +1,8 @@
 ﻿// Copyright (c) SimpleIdServer. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
+using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using SimpleIdServer.IdServer.Domains;
 using SimpleIdServer.IdServer.Exceptions;
 using SimpleIdServer.IdServer.Resources;
@@ -15,10 +17,14 @@ namespace SimpleIdServer.IdServer.Authenticate.Handlers
     public class OAuthClientTlsClientAuthenticationHandler : IOAuthClientAuthenticationHandler
     {
         private ILogger<OAuthClientTlsClientAuthenticationHandler> _logger;
+        private readonly IOptionsMonitor<CertificateAuthenticationOptions> _certificateOptions;
 
-        public OAuthClientTlsClientAuthenticationHandler(ILogger<OAuthClientTlsClientAuthenticationHandler> logger)
+        public OAuthClientTlsClientAuthenticationHandler(
+            ILogger<OAuthClientTlsClientAuthenticationHandler> logger,
+            IOptionsMonitor<CertificateAuthenticationOptions> certificateOptions)
         {
             _logger = logger;
+            _certificateOptions = certificateOptions;
         }
 
 
@@ -29,7 +35,9 @@ namespace SimpleIdServer.IdServer.Authenticate.Handlers
         {
             var certificate = authenticateInstruction.Certificate;
             if (certificate == null)throw new OAuthException(errorCode, Global.NoClientCertificate);
-            if (!certificate.IsValid())
+            // Trust the same certificate authorities as the MTLS endpoints. By default, they come from the operating system.
+            var certificateOptions = _certificateOptions.Get(Constants.DefaultCertificateAuthenticationScheme);
+            if (!certificate.IsValid(certificateOptions.ChainTrustValidationMode, certificateOptions.CustomTrustStore))
             {
                 _logger.LogError("the certificate is not trusted");
                 throw new OAuthException(errorCode, Global.CertificateIsNotTrusted);

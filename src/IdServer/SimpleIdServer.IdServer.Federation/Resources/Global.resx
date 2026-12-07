@@ -147,4 +147,10 @@
   <data name="OpenidFederationCannotBeResolved" xml:space="preserve">
     <value>the openid-federation cannot be resolved</value>
   </data>
+  <data name="InvalidTrustChain" xml:space="preserve">
+    <value>the trust chain is not valid</value>
+  </data>
+  <data name="ClientNotManagedByFederation" xml:space="preserve">
+    <value>the client {0} already exists and is not managed by the federation</value>
+  </data>
 </root>

@@ -17,4 +17,9 @@ public class OpenidFederationOptions
     /// Organization name.
     /// </summary>
     public string OrganizationName { get; set; } = "SID";
+    /// <summary>
+    /// Name of the API scopes that a client registered via the federation can obtain.
+    /// The identity scopes are always allowed. The other API scopes must be explicitly allowed, because they can give access to the administration API.
+    /// </summary>
+    public List<string> AllowedApiScopes { get; set; } = new List<string> { Config.DefaultScopes.OfflineAccessScope.Name };
 }

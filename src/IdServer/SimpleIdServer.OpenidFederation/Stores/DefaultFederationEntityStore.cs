@@ -28,12 +28,12 @@ public class DefaultFederationEntityStore : IFederationEntityStore
 
     public Task<List<FederationEntity>> GetAllAuthorities(string realm, CancellationToken cancellationToken)
     {
-        return Task.FromResult(_entities.Where(f => f.Realm == realm && f.IsSubordinate == true).ToList());
+        return Task.FromResult(_entities.Where(f => f.Realm == realm && f.IsSubordinate == false).ToList());
     }
 
     public Task<List<FederationEntity>> GetAllSubordinates(string realm, CancellationToken cancellationToken)
     {
-        return Task.FromResult(_entities.Where(f => f.Realm == realm && f.IsSubordinate == false).ToList());
+        return Task.FromResult(_entities.Where(f => f.Realm == realm && f.IsSubordinate == true).ToList());
     }
 
     public Task<FederationEntity?> GetByUrl(string realm, string url, CancellationToken cancellationToken)

@@ -203,5 +203,14 @@ namespace SimpleIdServer.OpenidFederation.Resources {
                 return ResourceManager.GetString("UnknownEntityStatement", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à the entity configuration doesn't belong to the entity {0}.
+        /// </summary>
+        public static string EntityConfigurationDoesntBelongToEntity {
+            get {
+                return ResourceManager.GetString("EntityConfigurationDoesntBelongToEntity", resourceCulture);
+            }
+        }
     }
 }

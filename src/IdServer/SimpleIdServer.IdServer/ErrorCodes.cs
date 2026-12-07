@@ -46,4 +46,5 @@ public static class ErrorCodes
     public const string NO_ACTIVE_OTP = "no_active_otp";
     public const string VALIDATION_FAILED = "validation_failed";
     public const string MISSING_TRUST_ANCHOR = "missing_trust_anchor";
+    public const string INVALID_TRUST_CHAIN = "invalid_trust_chain";
 }

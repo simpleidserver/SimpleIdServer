@@ -149,5 +149,23 @@ namespace SimpleIdServer.IdServer.Federation.Resources {
                 return ResourceManager.GetString("OpenidFederationCannotBeResolved", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à the trust chain is not valid.
+        /// </summary>
+        internal static string InvalidTrustChain {
+            get {
+                return ResourceManager.GetString("InvalidTrustChain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à the client {0} already exists and is not managed by the federation.
+        /// </summary>
+        internal static string ClientNotManagedByFederation {
+            get {
+                return ResourceManager.GetString("ClientNotManagedByFederation", resourceCulture);
+            }
+        }
     }
 }

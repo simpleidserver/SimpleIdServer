@@ -57,15 +57,17 @@ namespace System.Security.Cryptography.X509Certificates
             return certificate.SubjectName.RawData.SequenceEqual(certificate.IssuerName.RawData);
         }
 
-        public static bool IsValid(this X509Certificate2 certificate)
+        public static bool IsValid(this X509Certificate2 certificate, X509ChainTrustMode trustMode = X509ChainTrustMode.System, X509Certificate2Collection customTrustStore = null)
         {
             // Externalize this options.
             X509Chain chain = new X509Chain();
             X509ChainPolicy chainPolicy = new X509ChainPolicy()
             {
                 RevocationMode = X509RevocationMode.NoCheck,
-                RevocationFlag = X509RevocationFlag.EntireChain
+                RevocationFlag = X509RevocationFlag.EntireChain,
+                TrustMode = trustMode
             };
+            if (trustMode == X509ChainTrustMode.CustomRootTrust && customTrustStore != null) chainPolicy.CustomTrustStore.AddRange(customTrustStore);
             chain.ChainPolicy = chainPolicy;
             return chain.Build(certificate);
         }

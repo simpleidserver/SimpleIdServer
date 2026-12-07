@@ -102,32 +102,32 @@ this.ScenarioInitialize(scenarioInfo);
 #line 5
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table331 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table343 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table331.AddRow(new string[] {
+                table343.AddRow(new string[] {
                             "response_type",
                             "id_token"});
-                table331.AddRow(new string[] {
+                table343.AddRow(new string[] {
                             "client_id",
                             "fourteenClient"});
-                table331.AddRow(new string[] {
+                table343.AddRow(new string[] {
                             "state",
                             "state"});
-                table331.AddRow(new string[] {
+                table343.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table331.AddRow(new string[] {
+                table343.AddRow(new string[] {
                             "scope",
                             "openid email role address"});
-                table331.AddRow(new string[] {
+                table343.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table331.AddRow(new string[] {
+                table343.AddRow(new string[] {
                             "nonce",
                             "nonce"});
 #line 6
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table331, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table343, "When ");
 #line hidden
 #line 16
  testRunner.And("extract parameter \'id_token\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -211,35 +211,35 @@ this.ScenarioInitialize(scenarioInfo);
 #line 38
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table332 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table344 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table332.AddRow(new string[] {
+                table344.AddRow(new string[] {
                             "response_type",
                             "id_token"});
-                table332.AddRow(new string[] {
+                table344.AddRow(new string[] {
                             "client_id",
                             "fourteenClient"});
-                table332.AddRow(new string[] {
+                table344.AddRow(new string[] {
                             "state",
                             "state"});
-                table332.AddRow(new string[] {
+                table344.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table332.AddRow(new string[] {
+                table344.AddRow(new string[] {
                             "scope",
                             "openid email role"});
-                table332.AddRow(new string[] {
+                table344.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table332.AddRow(new string[] {
+                table344.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table332.AddRow(new string[] {
+                table344.AddRow(new string[] {
                             "display",
                             "popup"});
 #line 39
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table332, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table344, "When ");
 #line hidden
 #line 50
  testRunner.Then("redirection url contains the parameter value \'display\'=\'popup\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
@@ -272,39 +272,39 @@ this.ScenarioInitialize(scenarioInfo);
 #line 53
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table333 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table345 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table333.AddRow(new string[] {
+                table345.AddRow(new string[] {
                             "response_type",
                             "code token"});
-                table333.AddRow(new string[] {
+                table345.AddRow(new string[] {
                             "client_id",
                             "fortySixClient"});
-                table333.AddRow(new string[] {
+                table345.AddRow(new string[] {
                             "state",
                             "state"});
-                table333.AddRow(new string[] {
+                table345.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table333.AddRow(new string[] {
+                table345.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table333.AddRow(new string[] {
+                table345.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table333.AddRow(new string[] {
+                table345.AddRow(new string[] {
                             "claims",
                             "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
                                 " } }"});
-                table333.AddRow(new string[] {
+                table345.AddRow(new string[] {
                             "resource",
                             "https://cal.example.com"});
-                table333.AddRow(new string[] {
+                table345.AddRow(new string[] {
                             "resource",
                             "https://contacts.example.com"});
 #line 55
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table333, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table345, "When ");
 #line hidden
 #line 67
  testRunner.And("extract parameter \'access_token\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -349,32 +349,32 @@ this.ScenarioInitialize(scenarioInfo);
 #line 76
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table334 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table346 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table334.AddRow(new string[] {
+                table346.AddRow(new string[] {
                             "response_type",
                             "code token"});
-                table334.AddRow(new string[] {
+                table346.AddRow(new string[] {
                             "client_id",
                             "fiftyFiveClient"});
-                table334.AddRow(new string[] {
+                table346.AddRow(new string[] {
                             "state",
                             "state"});
-                table334.AddRow(new string[] {
+                table346.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table334.AddRow(new string[] {
+                table346.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table334.AddRow(new string[] {
+                table346.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table334.AddRow(new string[] {
+                table346.AddRow(new string[] {
                             "authorization_details",
                             "{ \"type\" : \"firstDetails\", \"actions\": [ \"read\" ] }"});
 #line 78
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table334, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table346, "When ");
 #line hidden
 #line 88
  testRunner.And("extract parameter \'access_token\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -413,32 +413,32 @@ this.ScenarioInitialize(scenarioInfo);
 #line 95
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table335 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table347 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table335.AddRow(new string[] {
+                table347.AddRow(new string[] {
                             "response_type",
                             "id_token"});
-                table335.AddRow(new string[] {
+                table347.AddRow(new string[] {
                             "client_id",
                             "fiftySixClient"});
-                table335.AddRow(new string[] {
+                table347.AddRow(new string[] {
                             "state",
                             "state"});
-                table335.AddRow(new string[] {
+                table347.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table335.AddRow(new string[] {
+                table347.AddRow(new string[] {
                             "scope",
                             "openid role"});
-                table335.AddRow(new string[] {
+                table347.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table335.AddRow(new string[] {
+                table347.AddRow(new string[] {
                             "nonce",
                             "nonce"});
 #line 96
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table335, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table347, "When ");
 #line hidden
 #line 106
  testRunner.And("extract parameter \'id_token\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

@@ -76,7 +76,16 @@ public abstract class BaseFederationFetchController : BaseOpenidFederationContro
             {
                 using (var resolver = TrustChainResolver.New(_httpClientFactory.GetHttpClient()))
                 {
-                    var resolvedOpenidFederation = await resolver.ResolveOpenidFederation(request.Sub, cancellationToken);
+                    EntityStatement resolvedOpenidFederation = null;
+                    try
+                    {
+                        resolvedOpenidFederation = await resolver.ResolveOpenidFederation(request.Sub, cancellationToken);
+                    }
+                    catch(InvalidOperationException ex)
+                    {
+                        return FederationFetchValidationResult.Error(ErrorCodes.INVALID_REQUEST, ex.Message);
+                    }
+
                     if(resolvedOpenidFederation == null) return FederationFetchValidationResult.Error(ErrorCodes.INVALID_REQUEST, Resources.Global.ImpossibleToExtractOpenidFederation);
                     var openidFederation = new OpenidFederationResult
                     {

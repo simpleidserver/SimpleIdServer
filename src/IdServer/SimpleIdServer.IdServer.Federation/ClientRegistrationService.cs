@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using SimpleIdServer.IdServer.Domains;
 using SimpleIdServer.IdServer.Domains.DTOs;
 using SimpleIdServer.IdServer.Exceptions;
@@ -30,6 +31,11 @@ public class ClientRegistrationService : IClientRegistrationService
     private readonly IRealmRepository _realmRepository;
     private readonly IScopeRepository _scopeRepository;
     private readonly ILogger<ClientRegistrationService> _logger;
+    private readonly OpenidFederationOptions _options;
+    /// <summary>
+    /// A trust chain contains at least the configuration of the client, the statement of the trust anchor about the client and the configuration of the trust anchor.
+    /// </summary>
+    private const int minNbEntityStatements = 3;
 
     public ClientRegistrationService(
         IdServer.Helpers.IHttpClientFactory httpClientFactory,
@@ -37,7 +43,8 @@ public class ClientRegistrationService : IClientRegistrationService
         IClientRepository clientRepository,
         IRealmRepository realmRepository,
         IScopeRepository scopeRepository,
-        ILogger<ClientRegistrationService> logger)
+        ILogger<ClientRegistrationService> logger,
+        IOptions<OpenidFederationOptions> options)
     {
         _httpClientFactory = httpClientFactory;
         _federationEntityStore = federationEntityStore;
@@ -45,6 +52,7 @@ public class ClientRegistrationService : IClientRegistrationService
         _realmRepository = realmRepository;
         _scopeRepository = scopeRepository;
         _logger = logger;
+        _options = options.Value;
     }
 
     public async Task<Client> AutomaticRegisterClient(
@@ -67,6 +75,9 @@ public class ClientRegistrationService : IClientRegistrationService
         var existingClient = await _clientRepository.GetByClientId(realm, newClient.ClientId, cancellationToken);
         if (existingClient != null)
         {
+            // The client has not been registered by the federation, for example it has been created by an administrator.
+            if (existingClient.ClientType != ClientTypes.FEDERATION)
+                throw new OAuthException(ErrorCodes.INVALID_REQUEST, string.Format(Resources.Global.ClientNotManagedByFederation, existingClient.ClientId));
             existingClient.ExpirationDateTime = trustChain.ExpirationDateTime;
             existingClient.UpdateDateTime = DateTime.UtcNow;
             _clientRepository.Update(existingClient);
@@ -125,10 +136,13 @@ public class ClientRegistrationService : IClientRegistrationService
             }
 
             var allAuthorities = await _federationEntityStore.GetAllAuthorities(realm, cancellationToken);
-            var allTrustAnchors = trustChains.Select(c => c.TrustAnchor);
-            var filteredTrustChain = trustChains.FirstOrDefault(tc => allAuthorities.Any(at => at.Sub == tc.TrustAnchor.FederationResult.Sub));
-            if (filteredTrustChain == null)
+            var anchoredTrustChains = trustChains.Where(tc => tc.EntityStatements.Count >= minNbEntityStatements && allAuthorities.Any(at => at.Sub == tc.TrustAnchor.FederationResult.Sub)).ToList();
+            if (!anchoredTrustChains.Any())
                 throw new OAuthException(ErrorCodes.MISSING_TRUST_ANCHOR, Resources.Global.NoTrustAnchorCanBeResolved);
+
+            var filteredTrustChain = anchoredTrustChains.FirstOrDefault(IsValid);
+            if (filteredTrustChain == null)
+                throw new OAuthException(ErrorCodes.INVALID_TRUST_CHAIN, Resources.Global.InvalidTrustChain);
 
             var federationResult = filteredTrustChain.EntityStatements.First().FederationResult;
             if (federationResult.Metadata == null ||
@@ -150,8 +164,18 @@ public class ClientRegistrationService : IClientRegistrationService
             if(!clientRegistrationTypes.Contains(type))
                 throw new OAuthException(ErrorCodes.INVALID_REQUEST, string.Format(Resources.Global.ClientRegistrationTypeNotSupported, type));
 
+            // The client acts on behalf of the entity, it must not choose its identifier.
+            client.ClientId = federationResult.Sub;
             return (client, filteredTrustChain);
         }
+    }
+
+    private bool IsValid(OpenidTrustChain trustChain)
+    {
+        var errorMessages = trustChain.Validate().ErrorMessages;
+        foreach (var errorMessage in errorMessages)
+            _logger.LogError("The trust chain {TrustChainPath} is not valid : {ErrorMessage}", trustChain.Path, errorMessage);
+        return !errorMessages.Any();
     }
 
     private async Task<Client> AddClient(string realm, (Client, OpenidTrustChain) record, CancellationToken cancellationToken)
@@ -164,7 +188,13 @@ public class ClientRegistrationService : IClientRegistrationService
         {
             existingRealm
         };
-        newClient.Scopes = await _scopeRepository.GetByNames(realm, newClient.Scopes.Select(s => s.Name).ToList(), cancellationToken);
+        // The metadata is chosen by the client, it must not be used to increase its privileges.
+        var scopes = await _scopeRepository.GetByNames(realm, newClient.Scopes.Select(s => s.Name).ToList(), cancellationToken);
+        newClient.Scopes = scopes.Where(s => s.Type == ScopeTypes.IDENTITY || _options.AllowedApiScopes.Contains(s.Name)).ToList();
+        newClient.IsPublic = false;
+        newClient.IsTokenExchangeEnabled = false;
+        newClient.IsSelfIssueEnabled = false;
+        newClient.RegistrationAccessToken = null;
         newClient.ClientType = ClientTypes.FEDERATION;
         newClient.Secrets = new List<ClientSecret>
         {

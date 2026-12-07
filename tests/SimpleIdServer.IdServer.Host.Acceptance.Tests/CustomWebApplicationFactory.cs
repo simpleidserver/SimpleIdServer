@@ -107,6 +107,11 @@ namespace SimpleIdServer.IdServer.Host.Acceptance.Tests
         private RpFederationOptions _taOpts;
         private readonly ScenarioContext _scenarioContext;
 
+        /// <summary>
+        /// Key, in the scenario context, of the entity statements published by a scenario.
+        /// </summary>
+        public const string FederationResponsesKey = "federationResponses";
+
         public FakeHttpMessageHandler(
             ScenarioContext scenarioContext)
         {
@@ -184,6 +189,15 @@ namespace SimpleIdServer.IdServer.Host.Acceptance.Tests
                 };
             }
 
+            if(_scenarioContext.TryGetValue(FederationResponsesKey, out Dictionary<string, string> federationResponses) && federationResponses.TryGetValue(uri, out var entityStatement))
+            {
+                return new HttpResponseMessage
+                {
+                    StatusCode = HttpStatusCode.OK,
+                    Content = new StringContent(entityStatement, Encoding.UTF8, OpenidFederationConstants.EntityStatementContentType)
+                };
+            }
+
             if(uri == "http://rp.com/.well-known/openid-federation")
             {
                 return await GetRPOpenidFederation();
@@ -194,9 +208,10 @@ namespace SimpleIdServer.IdServer.Host.Acceptance.Tests
                 return await GetTAOpenidFederation();
             }
 
-            if(uri == "http://ta.com/federation_fetch?iss=http://ta.com&sub=http://rp.com")
+            const string fetchUrl = "http://ta.com/federation_fetch?iss=http://ta.com&sub=";
+            if(uri.StartsWith(fetchUrl) && IdServerConfiguration.TrustedRelyingParties.Contains(uri.Substring(fetchUrl.Length)))
             {
-                return await FetchRPFromTA();
+                return await FetchRPFromTA(uri.Substring(fetchUrl.Length));
             }
 
             var redirectUrls = new List<string>
@@ -246,7 +261,7 @@ namespace SimpleIdServer.IdServer.Host.Acceptance.Tests
             };
         }
 
-        private async Task<HttpResponseMessage> FetchRPFromTA()
+        private async Task<HttpResponseMessage> FetchRPFromTA(string sub)
         {
             var result = await _rpFederationEntityBuilder.BuildSelfIssued(new OpenidFederation.Builders.BuildFederationEntityRequest
             {
@@ -259,7 +274,7 @@ namespace SimpleIdServer.IdServer.Host.Acceptance.Tests
                 Iat = result.Iat,
                 Exp = result.Exp,
                 Iss = "http://ta.com",
-                Sub = result.Sub,
+                Sub = sub,
                 Jwks = result.Jwks
             };
             var handler = new JsonWebTokenHandler();

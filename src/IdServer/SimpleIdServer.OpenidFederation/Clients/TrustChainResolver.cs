@@ -14,7 +14,12 @@ namespace SimpleIdServer.OpenidFederation.Clients;
 public class TrustChainResolver : IDisposable
 {
     private const string separator = ";";
+    /// <summary>
+    /// The authority hints are not trusted, they must not be used to send an unlimited number of requests.
+    /// </summary>
+    private const int maxNbRequests = 50;
     private readonly HttpClient _httpClient;
+    private int _nbRequests;
 
     private TrustChainResolver(HttpClient httpClient)
     {
@@ -29,7 +34,7 @@ public class TrustChainResolver : IDisposable
 
     public async Task<List<OpenidTrustChain>> ResolveTrustChainsFromClientId(string entityId, CancellationToken cancellationToken)
     {
-        var entityStatement = await GetOpenidFederation(entityId, cancellationToken);
+        var entityStatement = await InternalResolveOpenidFederation(entityId, cancellationToken);
         if (entityStatement == null) return new List<OpenidTrustChain>();
         return await ResolveTrustChains(entityStatement, cancellationToken);
     }
@@ -37,7 +42,11 @@ public class TrustChainResolver : IDisposable
     public async Task<List<OpenidTrustChain>> ResolveTrustChains(string content, CancellationToken cancellationToken)
     {
         var entityStatement = DeserializeEntityStatement(content);
-        if (entityStatement == null) return new List<OpenidTrustChain>();
+        return await ResolveTrustChains(entityStatement, cancellationToken);
+    }
+
+    private async Task<List<OpenidTrustChain>> ResolveTrustChains(EntityStatement entityStatement, CancellationToken cancellationToken)
+    {
         var dic = new ConcurrentDictionary<string, EntityStatement>();
         await ExtractTrustChainFromRp(entityStatement, dic, entityStatement.FederationResult.Sub, cancellationToken);
         return Transform(dic);
@@ -88,6 +97,7 @@ public class TrustChainResolver : IDisposable
     private async Task<bool> ExtractTrustChainFromRp(EntityStatement entityStatement, ConcurrentDictionary<string, EntityStatement> federationLst, string entityId, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(entityId)) throw new InvalidOperationException(Global.SubjectIsRequiredInEntityStatement);
+        CheckEntityId(entityId);
         federationLst.TryAdd(entityId, entityStatement);
         if (entityStatement.FederationResult.AuthorityHints != null && entityStatement.FederationResult.AuthorityHints.Any())
         {
@@ -106,7 +116,9 @@ public class TrustChainResolver : IDisposable
         string entityId, 
         CancellationToken cancellationToken)
     {
+        CheckEntityId(authorityHint);
         var openidFederation = await InternalResolveOpenidFederation(authorityHint, cancellationToken);
+        if (openidFederation == null) throw new InvalidOperationException(Global.ImpossibleToExtractOpenidFederation);
         if (openidFederation.FederationResult.Metadata == null || 
             openidFederation.FederationResult.Metadata.FederationEntity == null || 
             string.IsNullOrWhiteSpace(openidFederation.FederationResult.Metadata.FederationEntity.FederationFetchEndpoint)) return true;
@@ -114,7 +126,8 @@ public class TrustChainResolver : IDisposable
             authorityHint,
             entityId,
             cancellationToken);
-        if (fetchResult == null) return false;
+        // The authority must only give its own opinion about the entity.
+        if (fetchResult == null || fetchResult.FederationResult?.Iss != authorityHint || fetchResult.FederationResult.Sub != entityId) return false;
         var fullPath = $"{entityParentFullPath}{separator}{authorityHint}";
         federationLst.TryAdd(fullPath, fetchResult);
         if(openidFederation.FederationResult.AuthorityHints != null && openidFederation.FederationResult.AuthorityHints.Any())
@@ -133,7 +146,26 @@ public class TrustChainResolver : IDisposable
     {
         var content = await GetOpenidFederation(entityId, cancellationToken);
         if (content == null) return null;
-        return DeserializeEntityStatement(content);
+        var entityStatement = DeserializeEntityStatement(content);
+        // The host must only publish its own configuration, otherwise anyone can claim to be a trust anchor.
+        if (entityStatement.FederationResult?.Iss != entityId || entityStatement.FederationResult.Sub != entityId)
+            throw new InvalidOperationException(string.Format(Global.EntityConfigurationDoesntBelongToEntity, entityId));
+        return entityStatement;
+    }
+
+    /// <summary>
+    /// The identifiers are concatenated to build the path of the trust chain.
+    /// They must not contain the separator, because an entity must not choose the position of its statement in the trust chain.
+    /// </summary>
+    private static void CheckEntityId(string entityId)
+    {
+        if (string.IsNullOrWhiteSpace(entityId) || entityId.Contains(separator)) throw new InvalidOperationException(Global.ImpossibleToResolveTrustChain);
+    }
+
+    private Task<HttpResponseMessage> Send(HttpRequestMessage requestMessage, CancellationToken cancellationToken)
+    {
+        if (Interlocked.Increment(ref _nbRequests) > maxNbRequests) throw new InvalidOperationException(Global.ImpossibleToResolveTrustChain);
+        return _httpClient.SendAsync(requestMessage, cancellationToken);
     }
 
     private async Task<string?> GetOpenidFederation(string entityId, CancellationToken cancellationToken)
@@ -145,7 +177,7 @@ public class TrustChainResolver : IDisposable
                 Method = HttpMethod.Get,
                 RequestUri = new Uri($"{entityId}/{OpenidFederationConstants.EndPoints.OpenidFederation}")
             };
-            var httpResult = await _httpClient.SendAsync(requestMessage, cancellationToken);
+            var httpResult = await Send(requestMessage, cancellationToken);
             if (!httpResult.IsSuccessStatusCode) return null;
             var content = await httpResult.Content.ReadAsStringAsync(cancellationToken);
             return content;
@@ -175,7 +207,7 @@ public class TrustChainResolver : IDisposable
                 Method = HttpMethod.Get,
                 RequestUri = new Uri($"{fetchUrl}?iss={issuer}&sub={sub}")
             };
-            var httpResult = await _httpClient.SendAsync(requestMessage, cancellationToken);
+            var httpResult = await Send(requestMessage, cancellationToken);
             if (!httpResult.IsSuccessStatusCode) return null;
             var content = await httpResult.Content.ReadAsStringAsync(cancellationToken);
             var handler = new JsonWebTokenHandler();

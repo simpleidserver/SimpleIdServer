@@ -25,30 +25,46 @@ public class IdServerConfiguration
         return result;
     }
 
+    /// <summary>
+    /// A RSA key is generated when it is used for the first time, and this is not thread-safe.
+    /// It must be generated now because the tests are executed in parallel, otherwise the key used to sign can be different from the one which is published.
+    /// </summary>
+    private static RsaSecurityKey BuildRsaSecurityKey(string keyId)
+    {
+        var rsa = RSA.Create();
+        rsa.ExportParameters(false);
+        return new RsaSecurityKey(rsa) { KeyId = keyId };
+    }
+
     public static Dictionary<string, SigningCredentials> ClientSigningCredentials = new Dictionary<string, SigningCredentials>
     {
-        { "sevenClient", new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaSha256) },
-        { "eightClient", new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaSha256) },
-        { "thirtyOneClient", new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaSha256) },
-        { "thirtyTwoClient", new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaSha256) },
-        { "thirtyThreeClient", new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaSha256) },
-        { "fortyTwoClient", new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaSha256) },
-        { "fortyThreeClient", new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaSha256) },
-        { "fortyFourClient", new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaSha256)  },
-        { "sixtySixClient", new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaSha256)  }
+        { "sevenClient", new SigningCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaSha256) },
+        { "eightClient", new SigningCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaSha256) },
+        { "thirtyOneClient", new SigningCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaSha256) },
+        { "thirtyTwoClient", new SigningCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaSha256) },
+        { "thirtyThreeClient", new SigningCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaSha256) },
+        { "fortyTwoClient", new SigningCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaSha256) },
+        { "fortyThreeClient", new SigningCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaSha256) },
+        { "fortyFourClient", new SigningCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaSha256)  },
+        { "sixtySixClient", new SigningCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaSha256)  }
     };
 
-    public static SigningCredentials RpSigningCredential = new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "rpKeyId" }, SecurityAlgorithms.RsaSha256);
+    public static SigningCredentials RpSigningCredential = new SigningCredentials(BuildRsaSecurityKey("rpKeyId"), SecurityAlgorithms.RsaSha256);
 
-    public static SigningCredentials RpJwtSigningCredential = new SigningCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "rpJwtKeyId" }, SecurityAlgorithms.RsaSha256);
+    /// <summary>
+    /// Entities trusted by the trust anchor http://ta.com, they all use the key <see cref="RpSigningCredential"/>.
+    /// </summary>
+    public static List<string> TrustedRelyingParties = new List<string> { "http://rp.com", "http://rp2.com", "http://rp3.com", "http://rp4.com" };
+
+    public static SigningCredentials RpJwtSigningCredential = new SigningCredentials(BuildRsaSecurityKey("rpJwtKeyId"), SecurityAlgorithms.RsaSha256);
 
     public static Dictionary<string, EncryptingCredentials> ClientEncryptingCredentials = new Dictionary<string, EncryptingCredentials>
     {
-        { "twentyFiveClient", new EncryptingCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes128CbcHmacSha256) },
-        { "twentySixClient", new EncryptingCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes192CbcHmacSha384) },
-        { "twentySevenClient", new EncryptingCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes256CbcHmacSha512) },
-        { "twentyEightClient", new EncryptingCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes128CbcHmacSha256) },
-        { "twentyNineClient", new EncryptingCredentials(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes192CbcHmacSha384) }
+        { "twentyFiveClient", new EncryptingCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes128CbcHmacSha256) },
+        { "twentySixClient", new EncryptingCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes192CbcHmacSha384) },
+        { "twentySevenClient", new EncryptingCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes256CbcHmacSha512) },
+        { "twentyEightClient", new EncryptingCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes128CbcHmacSha256) },
+        { "twentyNineClient", new EncryptingCredentials(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes192CbcHmacSha384) }
     };
 
     private static Client FiftySixClient = ClientBuilder.BuildUserAgentClient("fiftySixClient", "password", null, "http://localhost:8080").UseImplicitFlow().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role).Build();
@@ -176,6 +192,7 @@ public class IdServerConfiguration
             ClientBuilder.BuildApiClient("firstClient", "password").AddScope(FirstScope).Build(),
             ClientBuilder.BuildApiClient("secondClient", "password").AddScope(FirstScope).UseOnlyPasswordGrantType().Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("thirdClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().AddScope(SecondScope).Build(),
+            ClientBuilder.BuildTraditionalWebsiteClient("http://rp4.com", "password", null, "http://localhost:8080").Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("fourthClient", "password", null, "http://localhost:9080").AddScope(SecondScope).Build(),
             ClientBuilder.BuildApiClient("fifthClient", "password").AddScope(SecondScope).EnableRefreshTokenGrantType(-1).Build(),
             ClientBuilder.BuildApiClient("sixClient", "password").AddScope(SecondScope).EnableRefreshTokenGrantType().Build(),
@@ -183,7 +200,7 @@ public class IdServerConfiguration
             ClientBuilder.BuildApiClient("eightClient", "ProEMLh5e_qnzdNU").AddScope(SecondScope).AddSigningKey(ClientSigningCredentials["eightClient"], SecurityAlgorithms.RsaSha256, SecurityKeyTypes.RSA).UseClientSecretJwtAuthentication().Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("nineClient", "password",null, "http://localhost:8080").Public().AddScope(SecondScope).Build(),
             ClientBuilder.BuildApiClient("elevenClient", "password").AddScope(SecondScope).UseClientSelfSignedAuthentication().AddSelfSignedCertificate("elevelClientKeyId").Build(),
-            ClientBuilder.BuildApiClient("twelveClient", "password").AddScope(SecondScope).UseClientTlsAuthentication("CN=sidClient, O=Internet Widgits Pty Ltd, S=BE, C=BE").Build(),
+            ClientBuilder.BuildApiClient("twelveClient", "password").AddScope(SecondScope).UseClientTlsAuthentication(TestCertificates.ClientSubject).Build(),
             ClientBuilder.BuildApiClient("thirteenClient", "password").AddScope(SecondScope).SetTokenExpirationTimeInSeconds(-2).Build(),
             ClientBuilder.BuildUserAgentClient("fourteenClient", "password", null, "http://localhost:8080").UseImplicitFlow().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email, SimpleIdServer.IdServer.Config.DefaultScopes.Address).Build(),
             ClientBuilder.BuildUserAgentClient("fifteenClient", "password", null, "http://localhost:8080").UseImplicitFlow().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).DisableIdTokenSignature().Build(),
@@ -201,7 +218,7 @@ public class IdServerConfiguration
             ClientBuilder.BuildUserAgentClient("twentySevenClient", "password", null, "http://localhost:8080").UseImplicitFlow().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetIdTokenEncryption(SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes256CbcHmacSha512).AddEncryptedKey(ClientEncryptingCredentials["twentySevenClient"], SecurityKeyTypes.RSA).Build(),
             ClientBuilder.BuildUserAgentClient("twentyEightClient", "password", null, "http://localhost:8080").UseImplicitFlow().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetIdTokenEncryption(SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes128CbcHmacSha256).AddEncryptedKey(ClientEncryptingCredentials["twentyEightClient"], SecurityKeyTypes.RSA).Build(),
             ClientBuilder.BuildUserAgentClient("twentyNineClient", "password", null, "http://localhost:8080").UseImplicitFlow().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetIdTokenEncryption(SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes192CbcHmacSha384).AddEncryptedKey(ClientEncryptingCredentials["twentyNineClient"], SecurityKeyTypes.RSA).Build(),
-            ClientBuilder.BuildUserAgentClient("thirtyClient", "password", null, "http://localhost:8080").UseImplicitFlow().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetIdTokenEncryption(SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes256CbcHmacSha512).AddRSAEncryptedKey(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes256CbcHmacSha512, SecurityKeyTypes.RSA).Build(),
+            ClientBuilder.BuildUserAgentClient("thirtyClient", "password", null, "http://localhost:8080").UseImplicitFlow().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetIdTokenEncryption(SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes256CbcHmacSha512).AddRSAEncryptedKey(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaOAEP, SecurityAlgorithms.Aes256CbcHmacSha512, SecurityKeyTypes.RSA).Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("thirtyOneClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetRequestObjectSigning(SecurityAlgorithms.RsaSha256).EnableIdTokenInResponseType().AddSigningKey(ClientSigningCredentials["thirtyOneClient"], SecurityAlgorithms.RsaSha256, SecurityKeyTypes.RSA).Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("thirtyTwoClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetRequestObjectSigning(SecurityAlgorithms.RsaSha256).SetRequestObjectEncryption(SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes128CbcHmacSha256).EnableIdTokenInResponseType().AddSigningKey(ClientSigningCredentials["thirtyTwoClient"], SecurityAlgorithms.RsaSha256, SecurityKeyTypes.RSA).Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("thirtyThreeClient", "password", null, "http://localhost:8080").AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetRequestObjectSigning(SecurityAlgorithms.RsaSha256).SetRequestObjectEncryption(SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes128CbcHmacSha256).EnableIdTokenInResponseType().AddSigningKey(ClientSigningCredentials["thirtyThreeClient"], SecurityAlgorithms.RsaSha256, SecurityKeyTypes.RSA).SetPairwiseSubjectType("salt").Build(),
@@ -210,12 +227,12 @@ public class IdServerConfiguration
             ClientBuilder.BuildTraditionalWebsiteClient("thirtySixClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email, SimpleIdServer.IdServer.Config.DefaultScopes.OfflineAccessScope).EnableOfflineAccess().Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("thirtySevenClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("thirtyEightClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetUserInfoSignedResponseAlg().Build(),
-            ClientBuilder.BuildTraditionalWebsiteClient("thirtyNineClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetUserInfoSignedResponseAlg().SetUserInfoEncryption().AddRSAEncryptedKey(new RsaSecurityKey(RSA.Create()) { KeyId = "keyId" }, SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes128CbcHmacSha256).Build(),
+            ClientBuilder.BuildTraditionalWebsiteClient("thirtyNineClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetUserInfoSignedResponseAlg().SetUserInfoEncryption().AddRSAEncryptedKey(BuildRsaSecurityKey("keyId"), SecurityAlgorithms.RsaPKCS1, SecurityAlgorithms.Aes128CbcHmacSha256).Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("fortyClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("fortyOneClient", "password", null, "http://localhost:8080").AddScope(SimpleIdServer.IdServer.Config.DefaultScopes.OpenIdScope, SimpleIdServer.IdServer.Config.DefaultScopes.Role, SimpleIdServer.IdServer.Config.DefaultScopes.Profile, SimpleIdServer.IdServer.Config.DefaultScopes.Email).SetRequestObjectSigning(SecurityAlgorithms.EcdsaSha384).Build(),
-            ClientBuilder.BuildTraditionalWebsiteClient("fortyTwoClient", "password", null, "http://localhost:8080").AddScope(SecondScope).AddAuthDataTypes("firstDetails").EnableCIBAGrantType(DefaultNotificationModes.Ping, "http://localhost/notificationedp").UseClientTlsAuthentication("CN=sidClient, O=Internet Widgits Pty Ltd, S=BE, C=BE").AddSigningKey(ClientSigningCredentials["fortyTwoClient"], SecurityAlgorithms.RsaSha256, SecurityKeyTypes.RSA).SetMaxRequestParameterLifetimeSeconds(6000).Build(),
-            ClientBuilder.BuildTraditionalWebsiteClient("fortyThreeClient", "password", null, "http://localhost:8080").AddScope(SecondScope).EnableCIBAGrantType(DefaultNotificationModes.Push, "http://localhost/notificationedp").UseClientTlsAuthentication("CN=sidClient, O=Internet Widgits Pty Ltd, S=BE, C=BE").AddSigningKey(ClientSigningCredentials["fortyThreeClient"], SecurityAlgorithms.RsaSha256, SecurityKeyTypes.RSA).SetMaxRequestParameterLifetimeSeconds(6000).Build(),
-            ClientBuilder.BuildTraditionalWebsiteClient("fortyFourClient", "password", null, "http://localhost:8080").AddScope(SecondScope).EnableCIBAGrantType(DefaultNotificationModes.Poll).UseClientTlsAuthentication("CN=sidClient, O=Internet Widgits Pty Ltd, S=BE, C=BE").AddSigningKey(ClientSigningCredentials["fortyFourClient"], SecurityAlgorithms.RsaSha256, SecurityKeyTypes.RSA).Build(),
+            ClientBuilder.BuildTraditionalWebsiteClient("fortyTwoClient", "password", null, "http://localhost:8080").AddScope(SecondScope).AddAuthDataTypes("firstDetails").EnableCIBAGrantType(DefaultNotificationModes.Ping, "http://localhost/notificationedp").UseClientTlsAuthentication(TestCertificates.ClientSubject).AddSigningKey(ClientSigningCredentials["fortyTwoClient"], SecurityAlgorithms.RsaSha256, SecurityKeyTypes.RSA).SetMaxRequestParameterLifetimeSeconds(6000).Build(),
+            ClientBuilder.BuildTraditionalWebsiteClient("fortyThreeClient", "password", null, "http://localhost:8080").AddScope(SecondScope).EnableCIBAGrantType(DefaultNotificationModes.Push, "http://localhost/notificationedp").UseClientTlsAuthentication(TestCertificates.ClientSubject).AddSigningKey(ClientSigningCredentials["fortyThreeClient"], SecurityAlgorithms.RsaSha256, SecurityKeyTypes.RSA).SetMaxRequestParameterLifetimeSeconds(6000).Build(),
+            ClientBuilder.BuildTraditionalWebsiteClient("fortyFourClient", "password", null, "http://localhost:8080").AddScope(SecondScope).EnableCIBAGrantType(DefaultNotificationModes.Poll).UseClientTlsAuthentication(TestCertificates.ClientSubject).AddSigningKey(ClientSigningCredentials["fortyFourClient"], SecurityAlgorithms.RsaSha256, SecurityKeyTypes.RSA).Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("fortySixClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().EnableTokenInResponseType().EnableRefreshTokenGrantType().ResourceParameterIsRequired().AddScope(AdminScope, CalendarScope, SimpleIdServer.IdServer.Config.DefaultScopes.OfflineAccessScope).Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("fortySevenClient", "password", null, "http://localhost:8080").AddAuthDataTypes("secondDetails").UseClientSecretPostAuthentication().EnableTokenInResponseType().EnableRefreshTokenGrantType().AddScope(AdminScope, CalendarScope, SimpleIdServer.IdServer.Config.DefaultScopes.OfflineAccessScope).EnableAccessToGrantsApi().DisableConsent().Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("fortyEightClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().EnableTokenInResponseType().EnableRefreshTokenGrantType().AddScope(AdminScope, CalendarScope).EnableAccessToGrantsApi().Build(),

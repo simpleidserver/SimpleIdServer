@@ -28,6 +28,8 @@ builder.AddSidIdentityServer(o =>
     {
         cb.AllowedCertificateTypes = CertificateTypes.All;
         cb.RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck;
+        cb.ChainTrustValidationMode = System.Security.Cryptography.X509Certificates.X509ChainTrustMode.CustomRootTrust;
+        cb.CustomTrustStore.Add(TestCertificates.CertificateAuthority);
     })
     .EnableCiba();
 

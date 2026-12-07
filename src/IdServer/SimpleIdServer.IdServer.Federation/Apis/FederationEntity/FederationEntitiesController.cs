@@ -94,7 +94,7 @@ public class FederationEntitiesController : BaseController
             {
                 await CheckAccessToken(prefix, ConfigureIdServerFederationDataseeder.FederationEntitiesScope.Name);
                 var federationEntity = await _federationEntityStore.Get(id, cancellationToken);
-                if (federationEntity == null) throw new OAuthException(HttpStatusCode.NotFound, ErrorCodes.INVALID_REQUEST, Resources.Global.FederationEntityUnknown);
+                if (federationEntity == null || federationEntity.Realm != prefix) throw new OAuthException(HttpStatusCode.NotFound, ErrorCodes.INVALID_REQUEST, Resources.Global.FederationEntityUnknown);
                 _federationEntityStore.Remove(federationEntity);
                 await transaction.Commit(cancellationToken);
                 return NoContent();

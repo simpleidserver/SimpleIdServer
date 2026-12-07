@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using SimpleIdServer.IdServer.Domains.DTOs;
 using SimpleIdServer.IdServer.Exceptions;
 using SimpleIdServer.IdServer.Stores;
 using SimpleIdServer.OpenidFederation;
@@ -64,6 +65,8 @@ public class FederationRegistrationController : BaseOpenidFederationController
                     Jwks = rpEs.FederationResult.Jwks
                 };
                 var client = JsonObject.Parse(JsonSerializer.Serialize(record.Item1)).AsObject();
+                // The entity statement of the RP is public : anyone can send it and must not receive the secrets.
+                client.Remove(OAuthClientParameters.ClientSecrets);
                 openidFederation.Metadata.OtherParameters.Add(EntityStatementTypes.OpenidRelyingParty, client);
                 openidFederation.TrustAnchorId = taEs.FederationResult.Sub;
                 var handler = new JsonWebTokenHandler();

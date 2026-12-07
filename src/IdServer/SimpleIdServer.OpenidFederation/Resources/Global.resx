@@ -165,4 +165,7 @@
   <data name="UnknownEntityStatement" xml:space="preserve">
     <value>the entity statement {0} doesn't exist</value>
   </data>
+  <data name="EntityConfigurationDoesntBelongToEntity" xml:space="preserve">
+    <value>the entity configuration doesn't belong to the entity {0}</value>
+  </data>
 </root>

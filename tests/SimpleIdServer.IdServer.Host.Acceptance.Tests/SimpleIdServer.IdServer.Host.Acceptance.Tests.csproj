@@ -53,11 +53,6 @@
 	  <SpecFlowObsoleteCodeBehindFiles Remove="Features\UsersErrors - Copier.feature.cs" />
 	</ItemGroup>
 	<ItemGroup>
-	  <None Include="..\..\certificates\sidClient.crt" Link="sidClient.crt">
-	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  </None>
-	</ItemGroup>
-	<ItemGroup>
 		<PackageReference Include="Hangfire.InMemory" Version="1.0.0" />
 		<PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="8.0.10" />
 		<PackageReference Include="BlushingPenguin.JsonPath" Version="1.0.6" />
