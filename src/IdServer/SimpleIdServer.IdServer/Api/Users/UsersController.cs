@@ -23,6 +23,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -83,12 +84,37 @@ namespace SimpleIdServer.IdServer.Api.Users
             {
                 await CheckAccessToken(prefix, Config.DefaultScopes.Users.Name);
                 var result = await _userRepository.Search(prefix, request, cancellationToken);
-                return new OkObjectResult(result);
+                return new OkObjectResult(RemovePasswordHashes(JsonSerializer.SerializeToNode(result, ApiJsonSerializerOptions)));
             }
             catch (OAuthException ex)
             {
                 return BuildError(ex);
             }
+        }
+
+        /// <summary>
+        /// The hash of a password is never returned : it is not needed to manage the user and it could be cracked offline.
+        /// </summary>
+        private static readonly JsonSerializerOptions ApiJsonSerializerOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+        private static JsonNode RemovePasswordHashes(JsonNode node)
+        {
+            if (node is JsonObject obj)
+            {
+                if (obj.TryGetPropertyValue(UserCredentialNames.Type, out var type)
+                    && type is JsonValue typeValue
+                    && typeValue.TryGetValue<string>(out var credentialType)
+                    && credentialType == UserCredential.PWD
+                    && obj.ContainsKey(UserCredentialNames.Value))
+                    obj[UserCredentialNames.Value] = null;
+                foreach (var kvp in obj.ToList()) RemovePasswordHashes(kvp.Value);
+            }
+            else if (node is JsonArray arr)
+            {
+                foreach (var child in arr) RemovePasswordHashes(child);
+            }
+
+            return node;
         }
 
         [HttpPost]
@@ -116,7 +142,7 @@ namespace SimpleIdServer.IdServer.Api.Users
                 await CheckAccessToken(prefix, Config.DefaultScopes.Users.Name);
                 var user = await _userRepository.GetById(id, prefix, cancellationToken);
                 if (user == null) return new NotFoundResult();
-                return new OkObjectResult(user);
+                return new OkObjectResult(RemovePasswordHashes(JsonSerializer.SerializeToNode(user, ApiJsonSerializerOptions)));
             }
             catch (OAuthException ex)
             {
@@ -756,7 +782,7 @@ namespace SimpleIdServer.IdServer.Api.Users
                     var user = await _userRepository.GetById(id, prefix, cancellationToken);
                     if (user == null) throw new OAuthException(HttpStatusCode.NotFound, ErrorCodes.NOT_FOUND, string.Format(Global.UnknownUser, id));
                     var session = await _userSessionRepository.GetById(sessionId, prefix, cancellationToken);
-                    if (session == null) throw new OAuthException(HttpStatusCode.BadRequest, ErrorCodes.INVALID_REQUEST, string.Format(Global.UnknownUserSession, sessionId));
+                    if (session == null || session.UserId != user.Id) throw new OAuthException(HttpStatusCode.BadRequest, ErrorCodes.INVALID_REQUEST, string.Format(Global.UnknownUserSession, sessionId));
                     session.State = UserSessionStates.Rejected;
                     _userSessionRepository.Update(session);
                     await transaction.Commit(cancellationToken);
@@ -870,7 +896,8 @@ namespace SimpleIdServer.IdServer.Api.Users
 
             using (var transaction = _transactionBuilder.Build())
             {
-                var user = await _userRepository.GetById(id, cancellationToken);
+                // The user must belong to the realm of the access token.
+                var user = await _userRepository.GetById(id, prefix, cancellationToken);
                 if (user == null)
                 {
                     return BuildError(HttpStatusCode.NotFound, ErrorCodes.NOT_FOUND, string.Format(Global.UnknownUser, id));
@@ -924,7 +951,8 @@ namespace SimpleIdServer.IdServer.Api.Users
 
             using (var transaction = _transactionBuilder.Build())
             {
-                var user = await _userRepository.GetById(id, cancellationToken);
+                // The user must belong to the realm of the access token.
+                var user = await _userRepository.GetById(id, prefix, cancellationToken);
                 if (user == null)
                 {
                     return BuildError(HttpStatusCode.NotFound, ErrorCodes.NOT_FOUND, string.Format(Global.UnknownUser, id));

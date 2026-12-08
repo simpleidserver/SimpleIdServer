@@ -25,7 +25,7 @@ public class IdServerPasswordOptions
     /// Expiration time in seconds of the reset password link.
     /// </summary>
     [ConfigurationRecord("Expiration time", "Expiration time in seconds of the reset link", order: 3)]
-    public int ResetPasswordLinkExpirationInSeconds { get; set; } = 30;
+    public int ResetPasswordLinkExpirationInSeconds { get; set; } = 600;
 
     /// <summary>
     /// Enable password validation.

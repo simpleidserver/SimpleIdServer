@@ -14,22 +14,17 @@ public class ApiKeysConfiguration
 
     public List<ApiKeyConfiguration> ApiKeys { get; set; } = new List<ApiKeyConfiguration>();
 
-    public static ApiKeysConfiguration Default => new ApiKeysConfiguration
+    /// <summary>
+    /// API keys published in the documentation and in the samples. They must never be used outside of a demonstration environment.
+    /// </summary>
+    public static IReadOnlyCollection<string> PublicDemonstrationKeys = new List<string>
     {
-        ApiKeys = new List<ApiKeyConfiguration>
-        {
-            new ApiKeyConfiguration
-            {
-                Owner = "IdServer",
-                Value = "ba521b3b-02f7-4a37-b03c-58f713bf88e7",
-                Scopes = AllScopes
-            },
-            new ApiKeyConfiguration
-            {
-                Owner = "AzureAd",
-                Value = "1595a72a-2804-495d-8a8a-2c861e7a736a",
-                Scopes = AllScopes
-            }
-        }
+        "ba521b3b-02f7-4a37-b03c-58f713bf88e7",
+        "1595a72a-2804-495d-8a8a-2c861e7a736a"
     };
+
+    /// <summary>
+    /// No API key is configured by default : the API keys must be configured explicitly, for example in the appsettings.json file.
+    /// </summary>
+    public static ApiKeysConfiguration Default => new ApiKeysConfiguration();
 }

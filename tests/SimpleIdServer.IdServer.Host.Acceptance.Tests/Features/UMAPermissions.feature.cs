@@ -98,23 +98,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table566 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table583 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table566.AddRow(new string[] {
+                table583.AddRow(new string[] {
                             "client_id",
                             "fiftyThreeClient"});
-                table566.AddRow(new string[] {
+                table583.AddRow(new string[] {
                             "client_secret",
                             "password"});
-                table566.AddRow(new string[] {
+                table583.AddRow(new string[] {
                             "scope",
                             "uma_protection"});
-                table566.AddRow(new string[] {
+                table583.AddRow(new string[] {
                             "grant_type",
                             "client_credentials"});
 #line 5
- testRunner.When("execute HTTP POST request \'http://localhost/token\'", ((string)(null)), table566, "When ");
+ testRunner.When("execute HTTP POST request \'http://localhost/token\'", ((string)(null)), table583, "When ");
 #line hidden
 #line 12
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -122,38 +122,38 @@ this.ScenarioInitialize(scenarioInfo);
 #line 13
  testRunner.And("extract parameter \'access_token\' from JSON body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table567 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table584 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table567.AddRow(new string[] {
+                table584.AddRow(new string[] {
                             "resource_scopes",
                             "[\"scope1\",\"scope2\"]"});
-                table567.AddRow(new string[] {
+                table584.AddRow(new string[] {
                             "subject",
                             "user1"});
-                table567.AddRow(new string[] {
+                table584.AddRow(new string[] {
                             "icon_uri",
                             "icon"});
-                table567.AddRow(new string[] {
+                table584.AddRow(new string[] {
                             "name#fr",
                             "nom"});
-                table567.AddRow(new string[] {
+                table584.AddRow(new string[] {
                             "name#en",
                             "name"});
-                table567.AddRow(new string[] {
+                table584.AddRow(new string[] {
                             "description#fr",
                             "descriptionFR"});
-                table567.AddRow(new string[] {
+                table584.AddRow(new string[] {
                             "description#en",
                             "descriptionEN"});
-                table567.AddRow(new string[] {
+                table584.AddRow(new string[] {
                             "type",
                             "type"});
-                table567.AddRow(new string[] {
+                table584.AddRow(new string[] {
                             "Authorization",
                             "Bearer $access_token$"});
 #line 15
- testRunner.And("execute HTTP POST JSON request \'http://localhost/rreguri\'", ((string)(null)), table567, "And ");
+ testRunner.And("execute HTTP POST JSON request \'http://localhost/rreguri\'", ((string)(null)), table584, "And ");
 #line hidden
 #line 27
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -161,20 +161,20 @@ this.ScenarioInitialize(scenarioInfo);
 #line 28
  testRunner.And("extract parameter \'_id\' from JSON body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table568 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table585 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table568.AddRow(new string[] {
+                table585.AddRow(new string[] {
                             "resource_id",
                             "$_id$"});
-                table568.AddRow(new string[] {
+                table585.AddRow(new string[] {
                             "resource_scopes",
                             "[\"scope1\",\"scope2\"]"});
-                table568.AddRow(new string[] {
+                table585.AddRow(new string[] {
                             "Authorization",
                             "Bearer $access_token$"});
 #line 30
- testRunner.And("execute HTTP POST JSON request \'http://localhost/perm\'", ((string)(null)), table568, "And ");
+ testRunner.And("execute HTTP POST JSON request \'http://localhost/perm\'", ((string)(null)), table585, "And ");
 #line hidden
 #line 36
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

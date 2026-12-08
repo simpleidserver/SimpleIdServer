@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Claims;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
@@ -83,15 +84,36 @@ public class DynamicSamlAuthenticationSchemeProvider : AuthenticationSchemeProvi
             var options = new SamlSpOptions
             {
                 SPId = _samlAuthOptions.SpId,
+                // The issuer of the assertions is the entity identifier present in the metadata of the identity provider.
+                IdpId = null,
                 IdpMetadataUrl = provider.SamlMetadataUri,
                 SigningCertificate = _samlAuthOptions.SigningCertificate,
-                SignInScheme = _fastFedApplicationProviderOptions.AuthScheme.Cookie
+                SignInScheme = _fastFedApplicationProviderOptions.AuthScheme.Cookie,
+                Events = new SamlSpEvents
+                {
+                    OnTicketReceived = RemoveRoles
+                }
             };
             var monitoredOpts = new ConcreteOptionsMonitor<SamlSpOptions>(options);
             if (options.Backchannel == null)
                 options.Backchannel = new HttpClient(_samlAuthOptions.BackchannelHttpHandler ?? new HttpClientHandler());
             return new SamlAuthenticationScheme(new AuthenticationScheme(provider.Name, provider.DisplayName, handlerType), monitoredOpts);
         }
+    }
+
+    /// <summary>
+    /// The users are authenticated by an external identity provider : its assertion must not grant a role of the application provider (for example its administrator role).
+    /// </summary>
+    private static Task RemoveRoles(TicketReceivedContext context)
+    {
+        if (context.Principal == null) return Task.CompletedTask;
+        foreach (var identity in context.Principal.Identities)
+        {
+            var roleClaims = identity.Claims.Where(c => c.Type == "role" || c.Type == ClaimTypes.Role || c.Type == identity.RoleClaimType).ToList();
+            foreach (var roleClaim in roleClaims) identity.TryRemoveClaim(roleClaim);
+        }
+
+        return Task.CompletedTask;
     }
 
     private async Task<IEnumerable<AuthSchemeProvider>> GetAuthenticationSchemeProviders()

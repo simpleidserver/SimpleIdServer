@@ -98,23 +98,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table136 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table138 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table136.AddRow(new string[] {
+                table138.AddRow(new string[] {
                             "grant_type",
                             "client_credentials"});
-                table136.AddRow(new string[] {
+                table138.AddRow(new string[] {
                             "scope",
                             "firstScope"});
-                table136.AddRow(new string[] {
+                table138.AddRow(new string[] {
                             "client_id",
                             "seventyOneClient"});
-                table136.AddRow(new string[] {
+                table138.AddRow(new string[] {
                             "Authorization",
                             "Basic c2V2ZW50eU9uZUNsaWVudDpwYXNzd29yZA=="});
 #line 5
- testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table136, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table138, "When ");
 #line hidden
 #line 12
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

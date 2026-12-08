@@ -31,13 +31,16 @@ namespace SimpleIdServer.IdServer.Website
             _realmStore = realmStore;
             _accessTokenStore = accessTokenStore;
             _idServerWebsiteOptions = idServerWebsiteOptions.Value;
-            var handler = new HttpClientHandler
+            var handler = new HttpClientHandler();
+            if (_idServerWebsiteOptions.IgnoreCertificateError)
             {
-                ServerCertificateCustomValidationCallback = (httpRequestMessage, cert, cetChain, policyErrors) =>
+                // WARNING : use only for development purposes.
+                handler.ServerCertificateCustomValidationCallback = (httpRequestMessage, cert, cetChain, policyErrors) =>
                 {
                     return true;
-                }
-            };
+                };
+            }
+
             _httpClient = new HttpClient(handler);
             _logger = logger;
             _jsonWebTokenHandler = new JsonWebTokenHandler();

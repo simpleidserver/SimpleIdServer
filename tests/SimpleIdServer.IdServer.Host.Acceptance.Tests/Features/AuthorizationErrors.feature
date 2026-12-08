@@ -67,12 +67,49 @@ Scenario: Scope, resource or authorization_details parameter are required
 	| client_id     | fortyClient           |
 	| state         | state                 |
 	| response_mode | query                 |
-	| redirect_uri  | http://localhost:8081 |
+	| redirect_uri  | http://localhost:8080 |
 	| nonce         | nonce                 |
 	| display       | popup                 |	
 	
 	Then redirection url contains the parameter value 'error'='invalid_request'
 	Then redirection url contains the parameter value 'error_description'='missing parameters scope,resource,authorization_details'
+
+Scenario: an error is never redirected to a redirect_uri which is not registered by the client
+	Given authenticate a user
+	When execute HTTP GET request 'http://localhost/authorization'
+	| Key           | Value                 |
+	| response_type | code                  |
+	| client_id     | fortyClient           |
+	| state         | state                 |
+	| response_mode | query                 |
+	| redirect_uri  | http://localhost:8081 |
+	| nonce         | nonce                 |
+	| display       | popup                 |	
+	
+	And extract JSON from body
+	
+	Then HTTP status code equals to '400'
+	Then JSON 'error'='invalid_request'
+	Then JSON 'error_description'='missing parameters scope,resource,authorization_details'
+
+Scenario: redirect_uri cannot contain a registered redirect_uri
+	Given authenticate a user
+	When execute HTTP GET request 'http://localhost/authorization'
+	| Key           | Value                                   |
+	| response_type | code                                    |
+	| client_id     | fortyClient                             |
+	| state         | state                                   |
+	| response_mode | query                                   |
+	| scope         | openid email role                       |
+	| redirect_uri  | https://evil.com/?http://localhost:8080 |
+	| nonce         | nonce                                   |
+	| display       | popup                                   |	
+	
+	And extract JSON from body
+	
+	Then HTTP status code equals to '400'
+	Then JSON 'error'='invalid_request'
+	Then JSON 'error_description'='redirect_uri https://evil.com/?http://localhost:8080 is not correct'
 
 Scenario: Scope must be supported
 	Given authenticate a user

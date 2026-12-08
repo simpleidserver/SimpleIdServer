@@ -209,8 +209,8 @@ public class ResetController : BaseController
     public async Task<IActionResult> Confirm([FromRoute] string prefix, string code, string returnUrl, CancellationToken cancellationToken)
     {
         prefix = prefix ?? Constants.DefaultRealm;
-        var resetPasswordLink = await _grantedTokenHelper.GetResetPasswordLink(code.ToString(), cancellationToken);
-        if(resetPasswordLink == null)
+        var resetPasswordLink = await _grantedTokenHelper.GetResetPasswordLink(code, cancellationToken);
+        if(resetPasswordLink == null || resetPasswordLink.Realm != prefix)
         {
             var vm = new SidWorkflowViewModel();
             vm.SetErrorMessage(AuthFormErrorMessages.InvalidResetLink);
@@ -254,7 +254,7 @@ public class ResetController : BaseController
             var notificationMode = GetOptions().NotificationMode;
             var service = _resetPasswordServices.Single(p => p.NotificationMode == notificationMode);
             var resetPasswordLink = await service.Verify(viewModel.Code, cancellationToken);
-            if (resetPasswordLink == null)
+            if (resetPasswordLink == null || resetPasswordLink.Realm != prefix)
             {
                 result.SetErrorMessage(AuthFormErrorMessages.OtpCodeIsInvalid);
                 result.SetInput(viewModel);
@@ -262,6 +262,13 @@ public class ResetController : BaseController
             }
 
             var user = await _authenticationHelper.GetUserByLogin(resetPasswordLink.Login, prefix, cancellationToken);
+            if (user == null)
+            {
+                result.SetErrorMessage(AuthFormErrorMessages.OtpCodeIsInvalid);
+                result.SetInput(viewModel);
+                return View(result);
+            }
+
             var credential = user.Credentials.SingleOrDefault(c => c.CredentialType == Constants.AreaPwd && c.IsActive);
             if (credential == null)
             {
@@ -286,6 +293,8 @@ public class ResetController : BaseController
             credential.Value = PasswordHelper.ComputerHash(credential, viewModel.Password);
             _userRepository.Update(user);
             await transaction.Commit(cancellationToken);
+            // The link can be used only once.
+            await _grantedTokenHelper.RemoveResetPasswordLink(viewModel.Code, cancellationToken);
             viewModel.IsPasswordUpdated = true;
             result.SetInput(viewModel);
             result.SetSuccessMessage(AuthFormSuccessMessages.PasswordIsUpdated);

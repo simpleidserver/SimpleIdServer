@@ -26,6 +26,8 @@ public class FastFedController : BaseController
     }
 
     [HttpPost]
+    // The resolution sends HTTP requests to the domain of the email : it is restricted to the administrator.
+    [Authorize(DefaultPolicyNames.IsAdminScope)]
     public async Task<IActionResult> Resolve([FromBody] ResolveFastFedProvidersRequest request, CancellationToken cancellationToken)
     {
         var result = await _fastFedService.ResolveProviders(request.Email, cancellationToken);

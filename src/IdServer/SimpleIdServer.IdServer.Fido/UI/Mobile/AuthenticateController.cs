@@ -113,6 +113,12 @@ namespace SimpleIdServer.IdServer.Fido.UI.Mobile
                 return ValidationStatus.NOCONTENT;
             }
 
+            if (user == null || sessionRecord.UserId != user.Id)
+            {
+                ModelState.AddModelError("unknown_session", "unknown_session");
+                return ValidationStatus.NOCONTENT;
+            }
+
             return ValidationStatus.AUTHENTICATE;
         }
 

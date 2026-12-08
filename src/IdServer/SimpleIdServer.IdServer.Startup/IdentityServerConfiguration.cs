@@ -50,4 +50,13 @@ public class IdentityServerConfiguration
     {
         get; set;
     }
+
+    /// <summary>
+    /// When true, the certificates of the servers called by the identity server are not validated.
+    /// WARNING : use only for development purposes.
+    /// </summary>
+    public bool IgnoreCertificateError
+    {
+        get; set;
+    }
 }

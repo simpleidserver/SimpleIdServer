@@ -105,13 +105,10 @@ public static class ServiceCollectionExtensions
         services.AddAuthorization(config =>
         {
             var policyBuilder = new AuthorizationPolicyBuilder().RequireAuthenticatedUser();
-
-            if (!string.IsNullOrEmpty(defaultSecurityOptions.RequiredRole))
-            {
-                string[] roles = defaultSecurityOptions.RequiredRole
-                    .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.RemoveEmptyEntries);
-                policyBuilder.RequireRole(roles);
-            }
+            // Only the administrators can access to the website : when no role is configured, the administrator role of the identity server is required.
+            var requiredRole = string.IsNullOrWhiteSpace(defaultSecurityOptions.RequiredRole) ? DefaultSecurityOptions.DefaultRequiredRole : defaultSecurityOptions.RequiredRole;
+            string[] roles = requiredRole.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            policyBuilder.RequireAssertion(ctx => ctx.User.Claims.Any(c => (c.Type == ClaimTypes.Role || c.Type == "role") && roles.Contains(c.Value)));
 
             config.FallbackPolicy = policyBuilder.Build();
         });

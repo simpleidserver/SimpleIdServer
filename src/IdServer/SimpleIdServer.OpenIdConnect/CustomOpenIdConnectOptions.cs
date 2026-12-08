@@ -15,6 +15,11 @@ namespace SimpleIdServer.OpenIdConnect
         /// </summary>
         public X509Certificate2 MTLSCertificate { get; private set; } = null;
         /// <summary>
+        /// When true, the certificate of the token endpoint is not validated when the client authenticates with mutual TLS.
+        /// WARNING : use only for development purposes.
+        /// </summary>
+        public bool IgnoreCertificateError { get; set; } = false;
+        /// <summary>
         /// Credentials used to sign the 'request' and / or the 'client_assertion'.
         /// </summary>
         public SigningCredentials SigningCredentials { get; private set; } = null;

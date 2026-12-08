@@ -7,6 +7,7 @@ using SimpleIdServer.IdServer.Api.Token.TokenProfiles;
 using SimpleIdServer.IdServer.Domains;
 using SimpleIdServer.IdServer.DTOs;
 using SimpleIdServer.IdServer.Exceptions;
+using SimpleIdServer.IdServer.Helpers;
 using SimpleIdServer.IdServer.Options;
 using SimpleIdServer.IdServer.Resources;
 using System.Collections.Generic;
@@ -58,6 +59,42 @@ namespace SimpleIdServer.IdServer.Api.Token.Handlers
             if ((result == null || !result.Any()) && previousRequest != null)
                 result = previousRequest.GetScopesFromAuthorizationRequest();
             return result;
+        }
+
+        /// <summary>
+        /// The token endpoint can only narrow the grant authorized by the end-user, it can never extend it.
+        /// https://www.rfc-editor.org/rfc/rfc6749#section-6 and https://www.rfc-editor.org/rfc/rfc8707#section-2.2
+        /// Check the requested scopes and resources are part of the authorized grant, and remove from the grant any scope not authorized.
+        /// </summary>
+        protected static void RestrictToAuthorizedGrant(IEnumerable<string> requestedScopes, IEnumerable<string> requestedResources, JsonObject authorizedRequest, GrantRequest authorizedGrant, GrantRequest grant)
+        {
+            var authorizedScopes = authorizedGrant.Scopes.Union(authorizedRequest.GetScopesFromAuthorizationRequest()).ToList();
+            var unauthorizedScopes = (requestedScopes ?? new List<string>()).Where(s => !authorizedScopes.Contains(s)).ToList();
+            if (unauthorizedScopes.Any())
+                throw new OAuthException(ErrorCodes.INVALID_SCOPE, string.Format(Global.UnauthorizedScopes, string.Join(",", unauthorizedScopes)));
+
+            var authorizedResources = authorizedRequest.GetResourcesFromAuthorizationRequest()
+                .Union(authorizedGrant.Authorizations.SelectMany(a => a.AuthorizedResources ?? new List<AuthorizedResource>()).SelectMany(r => new[] { r.Resource, r.Audience }))
+                .Union((authorizedGrant.AuthorizationDetails ?? new List<AuthorizationData>()).SelectMany(d => d.Locations ?? new List<string>()))
+                .Where(r => !string.IsNullOrWhiteSpace(r))
+                .ToList();
+            var unauthorizedResources = (requestedResources ?? new List<string>()).Where(r => !authorizedResources.Contains(r)).ToList();
+            if (unauthorizedResources.Any())
+                throw new OAuthException(ErrorCodes.INVALID_TARGET, string.Format(Global.UnauthorizedResources, string.Join(",", unauthorizedResources)));
+
+            // The scopes implicitly granted by a resource are kept only when they have been authorized.
+            foreach (var authorization in grant.Authorizations.Where(a => !authorizedScopes.Contains(a.Scope)).ToList())
+                grant.Authorizations.Remove(authorization);
+        }
+
+        /// <summary>
+        /// Check the scopes are allowed for the client.
+        /// </summary>
+        protected static void CheckScopesAreAllowed(Client client, IEnumerable<string> scopes)
+        {
+            var unauthorizedScopes = scopes.Where(s => s != Config.DefaultScopes.OpenIdScope.Name && (client.Scopes == null || !client.Scopes.Any(sc => sc.Name == s))).ToList();
+            if (unauthorizedScopes.Any())
+                throw new OAuthException(ErrorCodes.INVALID_SCOPE, string.Format(Global.UnauthorizedScopes, string.Join(",", unauthorizedScopes)));
         }
 
         protected IEnumerable<string> GetResources(JsonObject previousRequest, HandlerContext context) => GetResources(previousRequest, context.Request.RequestData);

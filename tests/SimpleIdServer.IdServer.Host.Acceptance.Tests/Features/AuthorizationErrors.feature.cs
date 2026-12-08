@@ -332,7 +332,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "query"});
                 table17.AddRow(new string[] {
                             "redirect_uri",
-                            "http://localhost:8081"});
+                            "http://localhost:8080"});
                 table17.AddRow(new string[] {
                             "nonce",
                             "nonce"});
@@ -353,14 +353,17 @@ this.ScenarioInitialize(scenarioInfo);
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="Scope must be supported")]
+        [Xunit.SkippableFactAttribute(DisplayName="an error is never redirected to a redirect_uri which is not registered by the cli" +
+            "ent")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "Scope must be supported")]
-        public void ScopeMustBeSupported()
+        [Xunit.TraitAttribute("Description", "an error is never redirected to a redirect_uri which is not registered by the cli" +
+            "ent")]
+        public void AnErrorIsNeverRedirectedToARedirect_UriWhichIsNotRegisteredByTheClient()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Scope must be supported", null, tagsOfScenario, argumentsOfScenario, featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("an error is never redirected to a redirect_uri which is not registered by the cli" +
+                    "ent", null, tagsOfScenario, argumentsOfScenario, featureTags);
 #line 77
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -391,10 +394,7 @@ this.ScenarioInitialize(scenarioInfo);
                             "query"});
                 table18.AddRow(new string[] {
                             "redirect_uri",
-                            "http://localhost:8080"});
-                table18.AddRow(new string[] {
-                            "scope",
-                            "scope1"});
+                            "http://localhost:8081"});
                 table18.AddRow(new string[] {
                             "nonce",
                             "nonce"});
@@ -404,10 +404,146 @@ this.ScenarioInitialize(scenarioInfo);
 #line 79
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table18, "When ");
 #line hidden
-#line 90
- testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 89
+ testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 91
+ testRunner.Then("HTTP status code equals to \'400\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 92
+ testRunner.Then("JSON \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 93
+ testRunner.Then("JSON \'error_description\'=\'missing parameters scope,resource,authorization_details" +
+                        "\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="redirect_uri cannot contain a registered redirect_uri")]
+        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
+        [Xunit.TraitAttribute("Description", "redirect_uri cannot contain a registered redirect_uri")]
+        public void Redirect_UriCannotContainARegisteredRedirect_Uri()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect_uri cannot contain a registered redirect_uri", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 95
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 96
+ testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+                TechTalk.SpecFlow.Table table19 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table19.AddRow(new string[] {
+                            "response_type",
+                            "code"});
+                table19.AddRow(new string[] {
+                            "client_id",
+                            "fortyClient"});
+                table19.AddRow(new string[] {
+                            "state",
+                            "state"});
+                table19.AddRow(new string[] {
+                            "response_mode",
+                            "query"});
+                table19.AddRow(new string[] {
+                            "scope",
+                            "openid email role"});
+                table19.AddRow(new string[] {
+                            "redirect_uri",
+                            "https://evil.com/?http://localhost:8080"});
+                table19.AddRow(new string[] {
+                            "nonce",
+                            "nonce"});
+                table19.AddRow(new string[] {
+                            "display",
+                            "popup"});
+#line 97
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table19, "When ");
+#line hidden
+#line 108
+ testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 110
+ testRunner.Then("HTTP status code equals to \'400\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 111
+ testRunner.Then("JSON \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 112
+ testRunner.Then("JSON \'error_description\'=\'redirect_uri https://evil.com/?http://localhost:8080 is" +
+                        " not correct\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="Scope must be supported")]
+        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
+        [Xunit.TraitAttribute("Description", "Scope must be supported")]
+        public void ScopeMustBeSupported()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Scope must be supported", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 114
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 115
+ testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+                TechTalk.SpecFlow.Table table20 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table20.AddRow(new string[] {
+                            "response_type",
+                            "code"});
+                table20.AddRow(new string[] {
+                            "client_id",
+                            "fortyClient"});
+                table20.AddRow(new string[] {
+                            "state",
+                            "state"});
+                table20.AddRow(new string[] {
+                            "response_mode",
+                            "query"});
+                table20.AddRow(new string[] {
+                            "redirect_uri",
+                            "http://localhost:8080"});
+                table20.AddRow(new string[] {
+                            "scope",
+                            "scope1"});
+                table20.AddRow(new string[] {
+                            "nonce",
+                            "nonce"});
+                table20.AddRow(new string[] {
+                            "display",
+                            "popup"});
+#line 116
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table20, "When ");
+#line hidden
+#line 127
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 128
  testRunner.Then("redirection url contains the parameter value \'error_description\'=\'scopes scope1 a" +
                         "re not supported\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
@@ -423,7 +559,7 @@ this.ScenarioInitialize(scenarioInfo);
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Nonce is required when id_token is present in the response_type", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 93
+#line 130
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -433,40 +569,40 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 94
+#line 131
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table19 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table21 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table19.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "response_type",
                             "code id_token"});
-                table19.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "client_id",
                             "thirtyOneClient"});
-                table19.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "state",
                             "state"});
-                table19.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table19.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table19.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "scope",
                             "openid email"});
-                table19.AddRow(new string[] {
+                table21.AddRow(new string[] {
                             "display",
                             "popup"});
-#line 95
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table19, "When ");
+#line 132
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table21, "When ");
 #line hidden
-#line 105
+#line 142
  testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 106
+#line 143
  testRunner.Then("redirection url contains the parameter value \'error_description\'=\'missing paramet" +
                         "er nonce\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
@@ -482,7 +618,7 @@ this.ScenarioInitialize(scenarioInfo);
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Redirect Uri is required", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 108
+#line 145
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -492,43 +628,43 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 109
+#line 146
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table20 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table22 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table20.AddRow(new string[] {
+                table22.AddRow(new string[] {
                             "response_type",
                             "code"});
-                table20.AddRow(new string[] {
+                table22.AddRow(new string[] {
                             "client_id",
                             "thirtyOneClient"});
-                table20.AddRow(new string[] {
+                table22.AddRow(new string[] {
                             "state",
                             "state"});
-                table20.AddRow(new string[] {
+                table22.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table20.AddRow(new string[] {
+                table22.AddRow(new string[] {
                             "scope",
                             "openid email"});
-                table20.AddRow(new string[] {
+                table22.AddRow(new string[] {
                             "display",
                             "popup"});
-                table20.AddRow(new string[] {
+                table22.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-#line 110
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table20, "When ");
+#line 147
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table22, "When ");
 #line hidden
-#line 120
+#line 157
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-#line 122
+#line 159
  testRunner.Then("JSON \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 123
+#line 160
  testRunner.Then("JSON \'error_description\'=\'missing parameter redirect_uri\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -543,7 +679,7 @@ this.ScenarioInitialize(scenarioInfo);
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("User must be authenticated when prompt parameter is equals to none", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 125
+#line 162
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -553,85 +689,8 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 126
+#line 163
  testRunner.When("disconnect the user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
-#line hidden
-                TechTalk.SpecFlow.Table table21 = new TechTalk.SpecFlow.Table(new string[] {
-                            "Key",
-                            "Value"});
-                table21.AddRow(new string[] {
-                            "response_type",
-                            "code"});
-                table21.AddRow(new string[] {
-                            "client_id",
-                            "thirtyOneClient"});
-                table21.AddRow(new string[] {
-                            "state",
-                            "state"});
-                table21.AddRow(new string[] {
-                            "response_mode",
-                            "query"});
-                table21.AddRow(new string[] {
-                            "scope",
-                            "openid email"});
-                table21.AddRow(new string[] {
-                            "redirect_uri",
-                            "http://localhost:8080"});
-                table21.AddRow(new string[] {
-                            "display",
-                            "popup"});
-                table21.AddRow(new string[] {
-                            "nonce",
-                            "nonce"});
-                table21.AddRow(new string[] {
-                            "prompt",
-                            "none"});
-#line 127
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table21, "When ");
-#line hidden
-#line 139
- testRunner.Then("redirection url contains the parameter value \'error\'=\'login_required\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-#line 140
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'login is requir" +
-                        "ed\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="Subject in id_token_hint must be valid")]
-        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "Subject in id_token_hint must be valid")]
-        public void SubjectInId_Token_HintMustBeValid()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Subject in id_token_hint must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 142
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 143
- testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-                TechTalk.SpecFlow.Table table22 = new TechTalk.SpecFlow.Table(new string[] {
-                            "Key",
-                            "Value"});
-                table22.AddRow(new string[] {
-                            "sub",
-                            "otheruser"});
-                table22.AddRow(new string[] {
-                            "iss",
-                            "http://localhost"});
-#line 144
- testRunner.And("build JWS id_token_hint and sign with the key \'keyid\'", ((string)(null)), table22, "And ");
 #line hidden
                 TechTalk.SpecFlow.Table table23 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
@@ -661,31 +720,31 @@ this.ScenarioInitialize(scenarioInfo);
                             "nonce",
                             "nonce"});
                 table23.AddRow(new string[] {
-                            "id_token_hint",
-                            "$id_token_hint$"});
-#line 149
+                            "prompt",
+                            "none"});
+#line 164
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table23, "When ");
 #line hidden
-#line 161
- testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 176
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'login_required\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 162
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'subject contain" +
-                        "ed in id_token_hint is invalid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 177
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'login is requir" +
+                        "ed\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="Audience in the id_token_hint must be valid")]
+        [Xunit.SkippableFactAttribute(DisplayName="Subject in id_token_hint must be valid")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "Audience in the id_token_hint must be valid")]
-        public void AudienceInTheId_Token_HintMustBeValid()
+        [Xunit.TraitAttribute("Description", "Subject in id_token_hint must be valid")]
+        public void SubjectInId_Token_HintMustBeValid()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Audience in the id_token_hint must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 164
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Subject in id_token_hint must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 179
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -695,7 +754,7 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 165
+#line 180
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table24 = new TechTalk.SpecFlow.Table(new string[] {
@@ -703,14 +762,11 @@ this.ScenarioInitialize(scenarioInfo);
                             "Value"});
                 table24.AddRow(new string[] {
                             "sub",
-                            "user"});
-                table24.AddRow(new string[] {
-                            "aud",
-                            "aud1 aud2"});
+                            "otheruser"});
                 table24.AddRow(new string[] {
                             "iss",
                             "http://localhost"});
-#line 166
+#line 181
  testRunner.And("build JWS id_token_hint and sign with the key \'keyid\'", ((string)(null)), table24, "And ");
 #line hidden
                 TechTalk.SpecFlow.Table table25 = new TechTalk.SpecFlow.Table(new string[] {
@@ -743,29 +799,29 @@ this.ScenarioInitialize(scenarioInfo);
                 table25.AddRow(new string[] {
                             "id_token_hint",
                             "$id_token_hint$"});
-#line 172
+#line 186
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table25, "When ");
 #line hidden
-#line 184
+#line 198
  testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 185
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'audience contai" +
-                        "ned in id_token_hint is invalid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 199
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'subject contain" +
+                        "ed in id_token_hint is invalid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="Value of a sub essential claim must be valid")]
+        [Xunit.SkippableFactAttribute(DisplayName="Audience in the id_token_hint must be valid")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "Value of a sub essential claim must be valid")]
-        public void ValueOfASubEssentialClaimMustBeValid()
+        [Xunit.TraitAttribute("Description", "Audience in the id_token_hint must be valid")]
+        public void AudienceInTheId_Token_HintMustBeValid()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Value of a sub essential claim must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 187
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Audience in the id_token_hint must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 201
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -775,73 +831,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 188
+#line 202
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table26 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
                 table26.AddRow(new string[] {
-                            "response_type",
-                            "code"});
+                            "sub",
+                            "user"});
                 table26.AddRow(new string[] {
-                            "client_id",
-                            "thirtyOneClient"});
+                            "aud",
+                            "aud1 aud2"});
                 table26.AddRow(new string[] {
-                            "state",
-                            "state"});
-                table26.AddRow(new string[] {
-                            "response_mode",
-                            "query"});
-                table26.AddRow(new string[] {
-                            "scope",
-                            "openid email"});
-                table26.AddRow(new string[] {
-                            "redirect_uri",
-                            "http://localhost:8080"});
-                table26.AddRow(new string[] {
-                            "display",
-                            "popup"});
-                table26.AddRow(new string[] {
-                            "nonce",
-                            "nonce"});
-                table26.AddRow(new string[] {
-                            "claims",
-                            "{ \"id_token\": { \"sub\": { \"essential\" : true, \"value\": \"invalid\" } } }"});
-#line 190
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table26, "When ");
-#line hidden
-#line 202
- testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
+                            "iss",
+                            "http://localhost"});
 #line 203
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'claims sub are " +
-                        "invalid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="request parameter must be a valid JWT token")]
-        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "request parameter must be a valid JWT token")]
-        public void RequestParameterMustBeAValidJWTToken()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("request parameter must be a valid JWT token", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 205
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 206
- testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+ testRunner.And("build JWS id_token_hint and sign with the key \'keyid\'", ((string)(null)), table26, "And ");
 #line hidden
                 TechTalk.SpecFlow.Table table27 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
@@ -871,31 +877,31 @@ this.ScenarioInitialize(scenarioInfo);
                             "nonce",
                             "nonce"});
                 table27.AddRow(new string[] {
-                            "request",
-                            "invalid"});
-#line 207
+                            "id_token_hint",
+                            "$id_token_hint$"});
+#line 209
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table27, "When ");
 #line hidden
-#line 219
+#line 221
  testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 220
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'request paramet" +
-                        "er is not a valid JWS token\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 222
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'audience contai" +
+                        "ned in id_token_hint is invalid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="request parameter must contains response_type")]
+        [Xunit.SkippableFactAttribute(DisplayName="Value of a sub essential claim must be valid")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "request parameter must contains response_type")]
-        public void RequestParameterMustContainsResponse_Type()
+        [Xunit.TraitAttribute("Description", "Value of a sub essential claim must be valid")]
+        public void ValueOfASubEssentialClaimMustBeValid()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("request parameter must contains response_type", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 222
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("Value of a sub essential claim must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 224
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -905,18 +911,73 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 223
+#line 225
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table28 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
                 table28.AddRow(new string[] {
-                            "claim",
-                            "value"});
-#line 224
- testRunner.And("build JWS request object for client \'thirtyOneClient\' and sign with the key \'keyI" +
-                        "d\'", ((string)(null)), table28, "And ");
+                            "response_type",
+                            "code"});
+                table28.AddRow(new string[] {
+                            "client_id",
+                            "thirtyOneClient"});
+                table28.AddRow(new string[] {
+                            "state",
+                            "state"});
+                table28.AddRow(new string[] {
+                            "response_mode",
+                            "query"});
+                table28.AddRow(new string[] {
+                            "scope",
+                            "openid email"});
+                table28.AddRow(new string[] {
+                            "redirect_uri",
+                            "http://localhost:8080"});
+                table28.AddRow(new string[] {
+                            "display",
+                            "popup"});
+                table28.AddRow(new string[] {
+                            "nonce",
+                            "nonce"});
+                table28.AddRow(new string[] {
+                            "claims",
+                            "{ \"id_token\": { \"sub\": { \"essential\" : true, \"value\": \"invalid\" } } }"});
+#line 227
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table28, "When ");
+#line hidden
+#line 239
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 240
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'claims sub are " +
+                        "invalid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="request parameter must be a valid JWT token")]
+        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
+        [Xunit.TraitAttribute("Description", "request parameter must be a valid JWT token")]
+        public void RequestParameterMustBeAValidJWTToken()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("request parameter must be a valid JWT token", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 242
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 243
+ testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table29 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
@@ -947,30 +1008,30 @@ this.ScenarioInitialize(scenarioInfo);
                             "nonce"});
                 table29.AddRow(new string[] {
                             "request",
-                            "$request$"});
-#line 228
+                            "invalid"});
+#line 244
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table29, "When ");
 #line hidden
-#line 240
- testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request_object\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 256
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 241
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the response_ty" +
-                        "pe claim is missing\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 257
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'request paramet" +
+                        "er is not a valid JWS token\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="request parameter must contains client_id")]
+        [Xunit.SkippableFactAttribute(DisplayName="request parameter must contains response_type")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "request parameter must contains client_id")]
-        public void RequestParameterMustContainsClient_Id()
+        [Xunit.TraitAttribute("Description", "request parameter must contains response_type")]
+        public void RequestParameterMustContainsResponse_Type()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("request parameter must contains client_id", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 243
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("request parameter must contains response_type", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 259
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -980,16 +1041,16 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 244
+#line 260
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table30 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
                 table30.AddRow(new string[] {
-                            "response_type",
-                            "code"});
-#line 245
+                            "claim",
+                            "value"});
+#line 261
  testRunner.And("build JWS request object for client \'thirtyOneClient\' and sign with the key \'keyI" +
                         "d\'", ((string)(null)), table30, "And ");
 #line hidden
@@ -1023,32 +1084,29 @@ this.ScenarioInitialize(scenarioInfo);
                 table31.AddRow(new string[] {
                             "request",
                             "$request$"});
-#line 249
+#line 265
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table31, "When ");
 #line hidden
-#line 261
+#line 277
  testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request_object\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 262
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the client_id c" +
-                        "laim is missing\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 278
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the response_ty" +
+                        "pe claim is missing\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="the response_type in the request parameter must be equals to the parameter passed" +
-            " in the HTTP request")]
+        [Xunit.SkippableFactAttribute(DisplayName="request parameter must contains client_id")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "the response_type in the request parameter must be equals to the parameter passed" +
-            " in the HTTP request")]
-        public void TheResponse_TypeInTheRequestParameterMustBeEqualsToTheParameterPassedInTheHTTPRequest()
+        [Xunit.TraitAttribute("Description", "request parameter must contains client_id")]
+        public void RequestParameterMustContainsClient_Id()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("the response_type in the request parameter must be equals to the parameter passed" +
-                    " in the HTTP request", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 264
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("request parameter must contains client_id", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 280
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1058,7 +1116,7 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 265
+#line 281
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table32 = new TechTalk.SpecFlow.Table(new string[] {
@@ -1066,11 +1124,8 @@ this.ScenarioInitialize(scenarioInfo);
                             "Value"});
                 table32.AddRow(new string[] {
                             "response_type",
-                            "code id_token"});
-                table32.AddRow(new string[] {
-                            "client_id",
-                            "clientId"});
-#line 266
+                            "code"});
+#line 282
  testRunner.And("build JWS request object for client \'thirtyOneClient\' and sign with the key \'keyI" +
                         "d\'", ((string)(null)), table32, "And ");
 #line hidden
@@ -1104,32 +1159,32 @@ this.ScenarioInitialize(scenarioInfo);
                 table33.AddRow(new string[] {
                             "request",
                             "$request$"});
-#line 271
+#line 286
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table33, "When ");
 #line hidden
-#line 283
+#line 298
  testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request_object\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 284
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the response_ty" +
-                        "pe claim is invalid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 299
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the client_id c" +
+                        "laim is missing\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="the client_id in the request parameter must be equals to the parameter passed in " +
-            "the HTTP request")]
+        [Xunit.SkippableFactAttribute(DisplayName="the response_type in the request parameter must be equals to the parameter passed" +
+            " in the HTTP request")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "the client_id in the request parameter must be equals to the parameter passed in " +
-            "the HTTP request")]
-        public void TheClient_IdInTheRequestParameterMustBeEqualsToTheParameterPassedInTheHTTPRequest()
+        [Xunit.TraitAttribute("Description", "the response_type in the request parameter must be equals to the parameter passed" +
+            " in the HTTP request")]
+        public void TheResponse_TypeInTheRequestParameterMustBeEqualsToTheParameterPassedInTheHTTPRequest()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("the client_id in the request parameter must be equals to the parameter passed in " +
-                    "the HTTP request", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 286
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("the response_type in the request parameter must be equals to the parameter passed" +
+                    " in the HTTP request", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 301
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1139,7 +1194,7 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 287
+#line 302
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table34 = new TechTalk.SpecFlow.Table(new string[] {
@@ -1147,11 +1202,11 @@ this.ScenarioInitialize(scenarioInfo);
                             "Value"});
                 table34.AddRow(new string[] {
                             "response_type",
-                            "code"});
+                            "code id_token"});
                 table34.AddRow(new string[] {
                             "client_id",
-                            "otherclientId"});
-#line 288
+                            "clientId"});
+#line 303
  testRunner.And("build JWS request object for client \'thirtyOneClient\' and sign with the key \'keyI" +
                         "d\'", ((string)(null)), table34, "And ");
 #line hidden
@@ -1185,29 +1240,32 @@ this.ScenarioInitialize(scenarioInfo);
                 table35.AddRow(new string[] {
                             "request",
                             "$request$"});
-#line 293
+#line 308
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table35, "When ");
 #line hidden
-#line 305
+#line 320
  testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request_object\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 306
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the client_id c" +
-                        "laim is invalid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 321
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the response_ty" +
+                        "pe claim is invalid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="redirect_uri must be valid")]
+        [Xunit.SkippableFactAttribute(DisplayName="the client_id in the request parameter must be equals to the parameter passed in " +
+            "the HTTP request")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "redirect_uri must be valid")]
-        public void Redirect_UriMustBeValid()
+        [Xunit.TraitAttribute("Description", "the client_id in the request parameter must be equals to the parameter passed in " +
+            "the HTTP request")]
+        public void TheClient_IdInTheRequestParameterMustBeEqualsToTheParameterPassedInTheHTTPRequest()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect_uri must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 308
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("the client_id in the request parameter must be equals to the parameter passed in " +
+                    "the HTTP request", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 323
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1217,7 +1275,7 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 309
+#line 324
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table36 = new TechTalk.SpecFlow.Table(new string[] {
@@ -1228,64 +1286,10 @@ this.ScenarioInitialize(scenarioInfo);
                             "code"});
                 table36.AddRow(new string[] {
                             "client_id",
-                            "thirtyOneClient"});
-                table36.AddRow(new string[] {
-                            "state",
-                            "state"});
-                table36.AddRow(new string[] {
-                            "response_mode",
-                            "query"});
-                table36.AddRow(new string[] {
-                            "scope",
-                            "openid email"});
-                table36.AddRow(new string[] {
-                            "redirect_uri",
-                            "uri"});
-                table36.AddRow(new string[] {
-                            "display",
-                            "popup"});
-                table36.AddRow(new string[] {
-                            "nonce",
-                            "nonce"});
-#line 311
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table36, "When ");
-#line hidden
-#line 322
- testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
-#line 324
- testRunner.Then("JSON \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
+                            "otherclientId"});
 #line 325
- testRunner.Then("JSON \'error_description\'=\'redirect_uri uri is not correct\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="redirect to the login page when prompt is equals to login and the user is authent" +
-            "icated")]
-        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "redirect to the login page when prompt is equals to login and the user is authent" +
-            "icated")]
-        public void RedirectToTheLoginPageWhenPromptIsEqualsToLoginAndTheUserIsAuthenticated()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect to the login page when prompt is equals to login and the user is authent" +
-                    "icated", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 327
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 328
- testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+ testRunner.And("build JWS request object for client \'thirtyOneClient\' and sign with the key \'keyI" +
+                        "d\'", ((string)(null)), table36, "And ");
 #line hidden
                 TechTalk.SpecFlow.Table table37 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
@@ -1304,38 +1308,42 @@ this.ScenarioInitialize(scenarioInfo);
                             "query"});
                 table37.AddRow(new string[] {
                             "scope",
-                            "openid"});
+                            "openid email"});
                 table37.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
                 table37.AddRow(new string[] {
+                            "display",
+                            "popup"});
+                table37.AddRow(new string[] {
                             "nonce",
                             "nonce"});
                 table37.AddRow(new string[] {
-                            "prompt",
-                            "login"});
+                            "request",
+                            "$request$"});
 #line 330
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table37, "When ");
 #line hidden
-#line 341
- testRunner.Then("redirection url contains \'http://localhost/pwd/Authenticate\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 342
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request_object\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 343
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the client_id c" +
+                        "laim is invalid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="redirect to the account page when prompt is equals to select_account and the user" +
-            " is authenticated")]
+        [Xunit.SkippableFactAttribute(DisplayName="redirect_uri must be valid")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "redirect to the account page when prompt is equals to select_account and the user" +
-            " is authenticated")]
-        public void RedirectToTheAccountPageWhenPromptIsEqualsToSelect_AccountAndTheUserIsAuthenticated()
+        [Xunit.TraitAttribute("Description", "redirect_uri must be valid")]
+        public void Redirect_UriMustBeValid()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect to the account page when prompt is equals to select_account and the user" +
-                    " is authenticated", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 343
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect_uri must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 345
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1345,7 +1353,7 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 344
+#line 346
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table38 = new TechTalk.SpecFlow.Table(new string[] {
@@ -1365,38 +1373,44 @@ this.ScenarioInitialize(scenarioInfo);
                             "query"});
                 table38.AddRow(new string[] {
                             "scope",
-                            "openid"});
+                            "openid email"});
                 table38.AddRow(new string[] {
                             "redirect_uri",
-                            "http://localhost:8080"});
+                            "uri"});
+                table38.AddRow(new string[] {
+                            "display",
+                            "popup"});
                 table38.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table38.AddRow(new string[] {
-                            "prompt",
-                            "select_account"});
-#line 346
+#line 348
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table38, "When ");
 #line hidden
-#line 357
- testRunner.Then("redirection url contains \'http://localhost/Accounts\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 359
+ testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 361
+ testRunner.Then("JSON \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 362
+ testRunner.Then("JSON \'error_description\'=\'redirect_uri uri is not correct\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="redirect to the consent page when no consent has been given to the specified clai" +
-            "m")]
+        [Xunit.SkippableFactAttribute(DisplayName="redirect to the login page when prompt is equals to login and the user is authent" +
+            "icated")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "redirect to the consent page when no consent has been given to the specified clai" +
-            "m")]
-        public void RedirectToTheConsentPageWhenNoConsentHasBeenGivenToTheSpecifiedClaim()
+        [Xunit.TraitAttribute("Description", "redirect to the login page when prompt is equals to login and the user is authent" +
+            "icated")]
+        public void RedirectToTheLoginPageWhenPromptIsEqualsToLoginAndTheUserIsAuthenticated()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect to the consent page when no consent has been given to the specified clai" +
-                    "m", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 359
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect to the login page when prompt is equals to login and the user is authent" +
+                    "icated", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 364
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1406,7 +1420,7 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 360
+#line 365
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table39 = new TechTalk.SpecFlow.Table(new string[] {
@@ -1434,27 +1448,30 @@ this.ScenarioInitialize(scenarioInfo);
                             "nonce",
                             "nonce"});
                 table39.AddRow(new string[] {
-                            "claims",
-                            "{ \"id_token\": { \"name\": { \"essential\" : true } } }"});
-#line 362
+                            "prompt",
+                            "login"});
+#line 367
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table39, "When ");
 #line hidden
-#line 373
- testRunner.Then("redirection url contains \'http://localhost/Consents\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 378
+ testRunner.Then("redirection url contains \'http://localhost/pwd/Authenticate\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="the acr value passed in the claims parameter must be valid")]
+        [Xunit.SkippableFactAttribute(DisplayName="redirect to the account page when prompt is equals to select_account and the user" +
+            " is authenticated")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "the acr value passed in the claims parameter must be valid")]
-        public void TheAcrValuePassedInTheClaimsParameterMustBeValid()
+        [Xunit.TraitAttribute("Description", "redirect to the account page when prompt is equals to select_account and the user" +
+            " is authenticated")]
+        public void RedirectToTheAccountPageWhenPromptIsEqualsToSelect_AccountAndTheUserIsAuthenticated()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("the acr value passed in the claims parameter must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 375
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect to the account page when prompt is equals to select_account and the user" +
+                    " is authenticated", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 380
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1464,8 +1481,8 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 376
- testRunner.When("disconnect the user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line 381
+ testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table40 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
@@ -1492,16 +1509,135 @@ this.ScenarioInitialize(scenarioInfo);
                             "nonce",
                             "nonce"});
                 table40.AddRow(new string[] {
+                            "prompt",
+                            "select_account"});
+#line 383
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table40, "When ");
+#line hidden
+#line 394
+ testRunner.Then("redirection url contains \'http://localhost/Accounts\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="redirect to the consent page when no consent has been given to the specified clai" +
+            "m")]
+        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
+        [Xunit.TraitAttribute("Description", "redirect to the consent page when no consent has been given to the specified clai" +
+            "m")]
+        public void RedirectToTheConsentPageWhenNoConsentHasBeenGivenToTheSpecifiedClaim()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect to the consent page when no consent has been given to the specified clai" +
+                    "m", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 396
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 397
+ testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+                TechTalk.SpecFlow.Table table41 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table41.AddRow(new string[] {
+                            "response_type",
+                            "code"});
+                table41.AddRow(new string[] {
+                            "client_id",
+                            "thirtyOneClient"});
+                table41.AddRow(new string[] {
+                            "state",
+                            "state"});
+                table41.AddRow(new string[] {
+                            "response_mode",
+                            "query"});
+                table41.AddRow(new string[] {
+                            "scope",
+                            "openid"});
+                table41.AddRow(new string[] {
+                            "redirect_uri",
+                            "http://localhost:8080"});
+                table41.AddRow(new string[] {
+                            "nonce",
+                            "nonce"});
+                table41.AddRow(new string[] {
+                            "claims",
+                            "{ \"id_token\": { \"name\": { \"essential\" : true } } }"});
+#line 399
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table41, "When ");
+#line hidden
+#line 410
+ testRunner.Then("redirection url contains \'http://localhost/Consents\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="the acr value passed in the claims parameter must be valid")]
+        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
+        [Xunit.TraitAttribute("Description", "the acr value passed in the claims parameter must be valid")]
+        public void TheAcrValuePassedInTheClaimsParameterMustBeValid()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("the acr value passed in the claims parameter must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 412
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 413
+ testRunner.When("disconnect the user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
+#line hidden
+                TechTalk.SpecFlow.Table table42 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table42.AddRow(new string[] {
+                            "response_type",
+                            "code"});
+                table42.AddRow(new string[] {
+                            "client_id",
+                            "thirtyOneClient"});
+                table42.AddRow(new string[] {
+                            "state",
+                            "state"});
+                table42.AddRow(new string[] {
+                            "response_mode",
+                            "query"});
+                table42.AddRow(new string[] {
+                            "scope",
+                            "openid"});
+                table42.AddRow(new string[] {
+                            "redirect_uri",
+                            "http://localhost:8080"});
+                table42.AddRow(new string[] {
+                            "nonce",
+                            "nonce"});
+                table42.AddRow(new string[] {
                             "claims",
                             "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
                                 " } }"});
-#line 378
- testRunner.And("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table40, "And ");
+#line 415
+ testRunner.And("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table42, "And ");
 #line hidden
-#line 389
+#line 426
  testRunner.Then("redirection url contains the parameter value \'error\'=\'access_denied\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 390
+#line 427
  testRunner.Then("redirection url contains the parameter value \'error_description\'=\'no essential ac" +
                         "r is supported\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
@@ -1520,7 +1656,7 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("resource parameter is required when the client is excepting to receive this param" +
                     "eter", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 392
+#line 429
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1530,44 +1666,44 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 393
+#line 430
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table41 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table43 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table41.AddRow(new string[] {
+                table43.AddRow(new string[] {
                             "response_type",
                             "code"});
-                table41.AddRow(new string[] {
+                table43.AddRow(new string[] {
                             "client_id",
                             "fortySixClient"});
-                table41.AddRow(new string[] {
+                table43.AddRow(new string[] {
                             "state",
                             "state"});
-                table41.AddRow(new string[] {
+                table43.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table41.AddRow(new string[] {
+                table43.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table41.AddRow(new string[] {
+                table43.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table41.AddRow(new string[] {
+                table43.AddRow(new string[] {
                             "claims",
                             "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
                                 " } }"});
-                table41.AddRow(new string[] {
+                table43.AddRow(new string[] {
                             "scope",
                             "admin"});
-#line 395
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table41, "When ");
+#line 432
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table43, "When ");
 #line hidden
-#line 406
+#line 443
  testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_target\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 407
+#line 444
  testRunner.Then("redirection url contains the parameter value \'error_description\'=\'missing paramet" +
                         "er resource\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
@@ -1583,149 +1719,17 @@ this.ScenarioInitialize(scenarioInfo);
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("resource parameter must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 409
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 410
- testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-                TechTalk.SpecFlow.Table table42 = new TechTalk.SpecFlow.Table(new string[] {
-                            "Key",
-                            "Value"});
-                table42.AddRow(new string[] {
-                            "response_type",
-                            "code token"});
-                table42.AddRow(new string[] {
-                            "client_id",
-                            "fortySixClient"});
-                table42.AddRow(new string[] {
-                            "state",
-                            "state"});
-                table42.AddRow(new string[] {
-                            "response_mode",
-                            "query"});
-                table42.AddRow(new string[] {
-                            "redirect_uri",
-                            "http://localhost:8080"});
-                table42.AddRow(new string[] {
-                            "nonce",
-                            "nonce"});
-                table42.AddRow(new string[] {
-                            "claims",
-                            "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
-                                " } }"});
-                table42.AddRow(new string[] {
-                            "resource",
-                            "invalid"});
-                table42.AddRow(new string[] {
-                            "resource",
-                            "sinvalid"});
-#line 412
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table42, "When ");
-#line hidden
-#line 424
- testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_target\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-#line 425
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'following resou" +
-                        "rces invalid,sinvalid doesn\'t exist\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="grant_management_action parameter must be valid")]
-        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "grant_management_action parameter must be valid")]
-        public void Grant_Management_ActionParameterMustBeValid()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("grant_management_action parameter must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 427
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 428
- testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-                TechTalk.SpecFlow.Table table43 = new TechTalk.SpecFlow.Table(new string[] {
-                            "Key",
-                            "Value"});
-                table43.AddRow(new string[] {
-                            "response_type",
-                            "code token"});
-                table43.AddRow(new string[] {
-                            "client_id",
-                            "fortySixClient"});
-                table43.AddRow(new string[] {
-                            "state",
-                            "state"});
-                table43.AddRow(new string[] {
-                            "response_mode",
-                            "query"});
-                table43.AddRow(new string[] {
-                            "redirect_uri",
-                            "http://localhost:8080"});
-                table43.AddRow(new string[] {
-                            "nonce",
-                            "nonce"});
-                table43.AddRow(new string[] {
-                            "claims",
-                            "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
-                                " } }"});
-                table43.AddRow(new string[] {
-                            "resource",
-                            "https://cal.example.com"});
-                table43.AddRow(new string[] {
-                            "grant_management_action",
-                            "invalid"});
-#line 430
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table43, "When ");
-#line hidden
-#line 442
- testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-#line 443
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the grant_manag" +
-                        "ement_action invalid is not valid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="grant_id cannot be specified when grant_management_action is equals to create")]
-        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "grant_id cannot be specified when grant_management_action is equals to create")]
-        public void Grant_IdCannotBeSpecifiedWhenGrant_Management_ActionIsEqualsToCreate()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("grant_id cannot be specified when grant_management_action is equals to create", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 445
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
 #line 446
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 447
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table44 = new TechTalk.SpecFlow.Table(new string[] {
@@ -1755,36 +1759,33 @@ this.ScenarioInitialize(scenarioInfo);
                                 " } }"});
                 table44.AddRow(new string[] {
                             "resource",
-                            "https://cal.example.com"});
+                            "invalid"});
                 table44.AddRow(new string[] {
-                            "grant_management_action",
-                            "create"});
-                table44.AddRow(new string[] {
-                            "grant_id",
-                            "id"});
-#line 448
+                            "resource",
+                            "sinvalid"});
+#line 449
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table44, "When ");
 #line hidden
 #line 461
- testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_target\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
 #line 462
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'grant_id cannot" +
-                        " be specified because the grant_management_action is equals to create\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'following resou" +
+                        "rces invalid,sinvalid doesn\'t exist\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="grant_management_action must be specified when grant_id is present")]
+        [Xunit.SkippableFactAttribute(DisplayName="grant_management_action parameter must be valid")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "grant_management_action must be specified when grant_id is present")]
-        public void Grant_Management_ActionMustBeSpecifiedWhenGrant_IdIsPresent()
+        [Xunit.TraitAttribute("Description", "grant_management_action parameter must be valid")]
+        public void Grant_Management_ActionParameterMustBeValid()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("grant_management_action must be specified when grant_id is present", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 465
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("grant_management_action parameter must be valid", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 464
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1794,7 +1795,7 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 466
+#line 465
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table45 = new TechTalk.SpecFlow.Table(new string[] {
@@ -1826,31 +1827,31 @@ this.ScenarioInitialize(scenarioInfo);
                             "resource",
                             "https://cal.example.com"});
                 table45.AddRow(new string[] {
-                            "grant_id",
-                            "id"});
-#line 468
+                            "grant_management_action",
+                            "invalid"});
+#line 467
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table45, "When ");
 #line hidden
-#line 480
+#line 479
  testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 481
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'missing paramet" +
-                        "er grant_management_action\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 480
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the grant_manag" +
+                        "ement_action invalid is not valid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="grant_id must exists")]
+        [Xunit.SkippableFactAttribute(DisplayName="grant_id cannot be specified when grant_management_action is equals to create")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "grant_id must exists")]
-        public void Grant_IdMustExists()
+        [Xunit.TraitAttribute("Description", "grant_id cannot be specified when grant_management_action is equals to create")]
+        public void Grant_IdCannotBeSpecifiedWhenGrant_Management_ActionIsEqualsToCreate()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("grant_id must exists", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 483
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("grant_id cannot be specified when grant_management_action is equals to create", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 482
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -1860,7 +1861,7 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 484
+#line 483
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table46 = new TechTalk.SpecFlow.Table(new string[] {
@@ -1892,33 +1893,33 @@ this.ScenarioInitialize(scenarioInfo);
                             "resource",
                             "https://cal.example.com"});
                 table46.AddRow(new string[] {
-                            "grant_id",
-                            "invalid"});
-                table46.AddRow(new string[] {
                             "grant_management_action",
-                            "replace"});
-#line 486
+                            "create"});
+                table46.AddRow(new string[] {
+                            "grant_id",
+                            "id"});
+#line 485
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table46, "When ");
 #line hidden
-#line 499
- testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_grant\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 498
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 500
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the grant inval" +
-                        "id doesn\'t exist\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line 499
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'grant_id cannot" +
+                        " be specified because the grant_management_action is equals to create\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
             this.ScenarioCleanup();
         }
         
-        [Xunit.SkippableFactAttribute(DisplayName="only the same client can perform operations on the grant")]
+        [Xunit.SkippableFactAttribute(DisplayName="grant_management_action must be specified when grant_id is present")]
         [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "only the same client can perform operations on the grant")]
-        public void OnlyTheSameClientCanPerformOperationsOnTheGrant()
+        [Xunit.TraitAttribute("Description", "grant_management_action must be specified when grant_id is present")]
+        public void Grant_Management_ActionMustBeSpecifiedWhenGrant_IdIsPresent()
         {
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("only the same client can perform operations on the grant", null, tagsOfScenario, argumentsOfScenario, featureTags);
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("grant_management_action must be specified when grant_id is present", null, tagsOfScenario, argumentsOfScenario, featureTags);
 #line 502
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
@@ -1937,10 +1938,10 @@ this.ScenarioInitialize(scenarioInfo);
                             "Value"});
                 table47.AddRow(new string[] {
                             "response_type",
-                            "code"});
+                            "code token"});
                 table47.AddRow(new string[] {
                             "client_id",
-                            "fortyEightClient"});
+                            "fortySixClient"});
                 table47.AddRow(new string[] {
                             "state",
                             "state"});
@@ -1961,21 +1962,156 @@ this.ScenarioInitialize(scenarioInfo);
                             "resource",
                             "https://cal.example.com"});
                 table47.AddRow(new string[] {
-                            "grant_management_action",
-                            "replace"});
-                table47.AddRow(new string[] {
-                            "scope",
-                            "grant_management_query"});
-                table47.AddRow(new string[] {
                             "grant_id",
-                            "consentId"});
+                            "id"});
 #line 505
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table47, "When ");
 #line hidden
-#line 519
+#line 517
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 518
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'missing paramet" +
+                        "er grant_management_action\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="grant_id must exists")]
+        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
+        [Xunit.TraitAttribute("Description", "grant_id must exists")]
+        public void Grant_IdMustExists()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("grant_id must exists", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 520
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 521
+ testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+                TechTalk.SpecFlow.Table table48 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table48.AddRow(new string[] {
+                            "response_type",
+                            "code token"});
+                table48.AddRow(new string[] {
+                            "client_id",
+                            "fortySixClient"});
+                table48.AddRow(new string[] {
+                            "state",
+                            "state"});
+                table48.AddRow(new string[] {
+                            "response_mode",
+                            "query"});
+                table48.AddRow(new string[] {
+                            "redirect_uri",
+                            "http://localhost:8080"});
+                table48.AddRow(new string[] {
+                            "nonce",
+                            "nonce"});
+                table48.AddRow(new string[] {
+                            "claims",
+                            "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
+                                " } }"});
+                table48.AddRow(new string[] {
+                            "resource",
+                            "https://cal.example.com"});
+                table48.AddRow(new string[] {
+                            "grant_id",
+                            "invalid"});
+                table48.AddRow(new string[] {
+                            "grant_management_action",
+                            "replace"});
+#line 523
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table48, "When ");
+#line hidden
+#line 536
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_grant\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 537
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the grant inval" +
+                        "id doesn\'t exist\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="only the same client can perform operations on the grant")]
+        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
+        [Xunit.TraitAttribute("Description", "only the same client can perform operations on the grant")]
+        public void OnlyTheSameClientCanPerformOperationsOnTheGrant()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("only the same client can perform operations on the grant", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 539
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 540
+ testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+                TechTalk.SpecFlow.Table table49 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table49.AddRow(new string[] {
+                            "response_type",
+                            "code"});
+                table49.AddRow(new string[] {
+                            "client_id",
+                            "fortyEightClient"});
+                table49.AddRow(new string[] {
+                            "state",
+                            "state"});
+                table49.AddRow(new string[] {
+                            "response_mode",
+                            "query"});
+                table49.AddRow(new string[] {
+                            "redirect_uri",
+                            "http://localhost:8080"});
+                table49.AddRow(new string[] {
+                            "nonce",
+                            "nonce"});
+                table49.AddRow(new string[] {
+                            "claims",
+                            "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
+                                " } }"});
+                table49.AddRow(new string[] {
+                            "resource",
+                            "https://cal.example.com"});
+                table49.AddRow(new string[] {
+                            "grant_management_action",
+                            "replace"});
+                table49.AddRow(new string[] {
+                            "scope",
+                            "grant_management_query"});
+                table49.AddRow(new string[] {
+                            "grant_id",
+                            "consentId"});
+#line 542
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table49, "When ");
+#line hidden
+#line 556
  testRunner.Then("redirection url contains the parameter value \'error\'=\'access_denied\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 520
+#line 557
  testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the client fort" +
                         "yEightClient is not authorized to access to perform operations on the grant\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
@@ -1991,7 +2127,7 @@ this.ScenarioInitialize(scenarioInfo);
             string[] tagsOfScenario = ((string[])(null));
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("authorization details type is required", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 522
+#line 559
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -2001,137 +2137,7 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 523
- testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-                TechTalk.SpecFlow.Table table48 = new TechTalk.SpecFlow.Table(new string[] {
-                            "Key",
-                            "Value"});
-                table48.AddRow(new string[] {
-                            "response_type",
-                            "code token"});
-                table48.AddRow(new string[] {
-                            "client_id",
-                            "fiftyFiveClient"});
-                table48.AddRow(new string[] {
-                            "state",
-                            "state"});
-                table48.AddRow(new string[] {
-                            "response_mode",
-                            "query"});
-                table48.AddRow(new string[] {
-                            "redirect_uri",
-                            "http://localhost:8080"});
-                table48.AddRow(new string[] {
-                            "nonce",
-                            "nonce"});
-                table48.AddRow(new string[] {
-                            "authorization_details",
-                            "{ \"actions\": [ \"write\" ] }"});
-#line 525
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table48, "When ");
-#line hidden
-#line 535
- testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_authorization_detai" +
-                        "ls\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-#line 536
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the authorizati" +
-                        "on_details type is required\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="authorization details types must be supported")]
-        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "authorization details types must be supported")]
-        public void AuthorizationDetailsTypesMustBeSupported()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("authorization details types must be supported", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 538
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 539
- testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
-#line hidden
-                TechTalk.SpecFlow.Table table49 = new TechTalk.SpecFlow.Table(new string[] {
-                            "Key",
-                            "Value"});
-                table49.AddRow(new string[] {
-                            "response_type",
-                            "code"});
-                table49.AddRow(new string[] {
-                            "client_id",
-                            "fortySevenClient"});
-                table49.AddRow(new string[] {
-                            "state",
-                            "state"});
-                table49.AddRow(new string[] {
-                            "response_mode",
-                            "query"});
-                table49.AddRow(new string[] {
-                            "redirect_uri",
-                            "http://localhost:8080"});
-                table49.AddRow(new string[] {
-                            "nonce",
-                            "nonce"});
-                table49.AddRow(new string[] {
-                            "claims",
-                            "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
-                                " } }"});
-                table49.AddRow(new string[] {
-                            "resource",
-                            "https://cal.example.com"});
-                table49.AddRow(new string[] {
-                            "authorization_details",
-                            "{ \"type\" : \"firstDetails\", \"test\": \"test\", \"creditorAccount\": { \"iban\": \"DE\" } }"});
-#line 541
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table49, "When ");
-#line hidden
-#line 553
- testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_authorization_detai" +
-                        "ls\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-#line 554
- testRunner.Then("redirection url contains the parameter value \'error_description\'=\'authorization d" +
-                        "etails types firstDetails are not supported\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
-#line hidden
-            }
-            this.ScenarioCleanup();
-        }
-        
-        [Xunit.SkippableFactAttribute(DisplayName="redirect to the consent page when no consent has been given to the specified auth" +
-            "orization_details")]
-        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
-        [Xunit.TraitAttribute("Description", "redirect to the consent page when no consent has been given to the specified auth" +
-            "orization_details")]
-        public void RedirectToTheConsentPageWhenNoConsentHasBeenGivenToTheSpecifiedAuthorization_Details()
-        {
-            string[] tagsOfScenario = ((string[])(null));
-            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
-            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect to the consent page when no consent has been given to the specified auth" +
-                    "orization_details", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 556
-this.ScenarioInitialize(scenarioInfo);
-#line hidden
-            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
-            {
-                testRunner.SkipScenario();
-            }
-            else
-            {
-                this.ScenarioStart();
-#line 557
+#line 560
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
                 TechTalk.SpecFlow.Table table50 = new TechTalk.SpecFlow.Table(new string[] {
@@ -2157,11 +2163,141 @@ this.ScenarioInitialize(scenarioInfo);
                             "nonce"});
                 table50.AddRow(new string[] {
                             "authorization_details",
-                            "{ \"type\" : \"firstDetails\", \"actions\": [ \"write\" ] }"});
-#line 559
+                            "{ \"actions\": [ \"write\" ] }"});
+#line 562
  testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table50, "When ");
 #line hidden
-#line 569
+#line 572
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_authorization_detai" +
+                        "ls\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 573
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'the authorizati" +
+                        "on_details type is required\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="authorization details types must be supported")]
+        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
+        [Xunit.TraitAttribute("Description", "authorization details types must be supported")]
+        public void AuthorizationDetailsTypesMustBeSupported()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("authorization details types must be supported", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 575
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 576
+ testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+                TechTalk.SpecFlow.Table table51 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table51.AddRow(new string[] {
+                            "response_type",
+                            "code"});
+                table51.AddRow(new string[] {
+                            "client_id",
+                            "fortySevenClient"});
+                table51.AddRow(new string[] {
+                            "state",
+                            "state"});
+                table51.AddRow(new string[] {
+                            "response_mode",
+                            "query"});
+                table51.AddRow(new string[] {
+                            "redirect_uri",
+                            "http://localhost:8080"});
+                table51.AddRow(new string[] {
+                            "nonce",
+                            "nonce"});
+                table51.AddRow(new string[] {
+                            "claims",
+                            "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
+                                " } }"});
+                table51.AddRow(new string[] {
+                            "resource",
+                            "https://cal.example.com"});
+                table51.AddRow(new string[] {
+                            "authorization_details",
+                            "{ \"type\" : \"firstDetails\", \"test\": \"test\", \"creditorAccount\": { \"iban\": \"DE\" } }"});
+#line 578
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table51, "When ");
+#line hidden
+#line 590
+ testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_authorization_detai" +
+                        "ls\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 591
+ testRunner.Then("redirection url contains the parameter value \'error_description\'=\'authorization d" +
+                        "etails types firstDetails are not supported\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="redirect to the consent page when no consent has been given to the specified auth" +
+            "orization_details")]
+        [Xunit.TraitAttribute("FeatureTitle", "AuthorizationErrors")]
+        [Xunit.TraitAttribute("Description", "redirect to the consent page when no consent has been given to the specified auth" +
+            "orization_details")]
+        public void RedirectToTheConsentPageWhenNoConsentHasBeenGivenToTheSpecifiedAuthorization_Details()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("redirect to the consent page when no consent has been given to the specified auth" +
+                    "orization_details", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 593
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+#line 594
+ testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
+#line hidden
+                TechTalk.SpecFlow.Table table52 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table52.AddRow(new string[] {
+                            "response_type",
+                            "code token"});
+                table52.AddRow(new string[] {
+                            "client_id",
+                            "fiftyFiveClient"});
+                table52.AddRow(new string[] {
+                            "state",
+                            "state"});
+                table52.AddRow(new string[] {
+                            "response_mode",
+                            "query"});
+                table52.AddRow(new string[] {
+                            "redirect_uri",
+                            "http://localhost:8080"});
+                table52.AddRow(new string[] {
+                            "nonce",
+                            "nonce"});
+                table52.AddRow(new string[] {
+                            "authorization_details",
+                            "{ \"type\" : \"firstDetails\", \"actions\": [ \"write\" ] }"});
+#line 596
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table52, "When ");
+#line hidden
+#line 606
  testRunner.Then("redirection url contains \'http://localhost/Consents\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
             }
@@ -2179,7 +2315,7 @@ this.ScenarioInitialize(scenarioInfo);
             System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
             TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("credential_configuration_id is required when authorization_details type is equals" +
                     " to openid_credential", null, tagsOfScenario, argumentsOfScenario, featureTags);
-#line 571
+#line 608
 this.ScenarioInitialize(scenarioInfo);
 #line hidden
             if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
@@ -2189,40 +2325,40 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-#line 572
+#line 609
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table51 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table53 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table51.AddRow(new string[] {
+                table53.AddRow(new string[] {
                             "response_type",
                             "code token"});
-                table51.AddRow(new string[] {
+                table53.AddRow(new string[] {
                             "client_id",
                             "fiftyEightClient"});
-                table51.AddRow(new string[] {
+                table53.AddRow(new string[] {
                             "state",
                             "state"});
-                table51.AddRow(new string[] {
+                table53.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table51.AddRow(new string[] {
+                table53.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table51.AddRow(new string[] {
+                table53.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table51.AddRow(new string[] {
+                table53.AddRow(new string[] {
                             "authorization_details",
                             "{ \"type\" : \"openid_credential\" }"});
-#line 574
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table51, "When ");
+#line 611
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table53, "When ");
 #line hidden
-#line 584
+#line 621
  testRunner.Then("redirection url contains the parameter value \'error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden
-#line 585
+#line 622
  testRunner.Then("redirection url contains the parameter value \'error_description\'=\'missing paramet" +
                         "er credential_configuration_id\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
 #line hidden

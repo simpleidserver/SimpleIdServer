@@ -10,12 +10,28 @@ namespace SimpleIdServer.IdServer.Helpers
 
     public class HttpClientFactory : IHttpClientFactory
     {
+        private readonly bool _ignoreCertificateError;
+
+        public HttpClientFactory() : this(false)
+        {
+        }
+
+        /// <param name="ignoreCertificateError">When true, the server certificate is not validated. WARNING : use only for development purposes.</param>
+        public HttpClientFactory(bool ignoreCertificateError)
+        {
+            _ignoreCertificateError = ignoreCertificateError;
+        }
+
         public HttpClient GetHttpClient()
         {
             var handler = new HttpClientHandler();
-            handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => {
-                return true;
-            };
+            if (_ignoreCertificateError)
+            {
+                handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => {
+                    return true;
+                };
+            }
+
             return new HttpClient(handler);
         }
 

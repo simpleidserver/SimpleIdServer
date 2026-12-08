@@ -104,57 +104,57 @@ this.ScenarioInitialize(scenarioInfo);
 #line 5
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table552 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table569 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table552.AddRow(new string[] {
+                table569.AddRow(new string[] {
                             "iss",
                             "thirtyOneClient"});
-                table552.AddRow(new string[] {
+                table569.AddRow(new string[] {
                             "aud",
                             "aud"});
-                table552.AddRow(new string[] {
+                table569.AddRow(new string[] {
                             "response_type",
                             "code id_token"});
-                table552.AddRow(new string[] {
+                table569.AddRow(new string[] {
                             "client_id",
                             "thirtyOneClient"});
-                table552.AddRow(new string[] {
+                table569.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table552.AddRow(new string[] {
+                table569.AddRow(new string[] {
                             "scope",
                             "openid email"});
-                table552.AddRow(new string[] {
+                table569.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table552.AddRow(new string[] {
+                table569.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
 #line 6
  testRunner.And("build JWS request object for client \'thirtyOneClient\' and sign with the key \'keyI" +
-                        "d\'", ((string)(null)), table552, "And ");
+                        "d\'", ((string)(null)), table569, "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table553 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table570 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table553.AddRow(new string[] {
+                table570.AddRow(new string[] {
                             "request",
                             "$request$"});
-                table553.AddRow(new string[] {
+                table570.AddRow(new string[] {
                             "response_type",
                             "code id_token"});
-                table553.AddRow(new string[] {
+                table570.AddRow(new string[] {
                             "client_id",
                             "thirtyOneClient"});
-                table553.AddRow(new string[] {
+                table570.AddRow(new string[] {
                             "state",
                             "state"});
-                table553.AddRow(new string[] {
+                table570.AddRow(new string[] {
                             "scope",
                             "openid email"});
 #line 17
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table553, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table570, "When ");
 #line hidden
 #line 25
  testRunner.And("extract parameter \'id_token\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -220,57 +220,57 @@ this.ScenarioInitialize(scenarioInfo);
 #line 40
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table554 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table571 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table554.AddRow(new string[] {
+                table571.AddRow(new string[] {
                             "iss",
                             "thirtyTwoClient"});
-                table554.AddRow(new string[] {
+                table571.AddRow(new string[] {
                             "aud",
                             "aud"});
-                table554.AddRow(new string[] {
+                table571.AddRow(new string[] {
                             "response_type",
                             "code id_token"});
-                table554.AddRow(new string[] {
+                table571.AddRow(new string[] {
                             "client_id",
                             "thirtyTwoClient"});
-                table554.AddRow(new string[] {
+                table571.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table554.AddRow(new string[] {
+                table571.AddRow(new string[] {
                             "scope",
                             "openid email"});
-                table554.AddRow(new string[] {
+                table571.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table554.AddRow(new string[] {
+                table571.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
 #line 41
  testRunner.And("build JWE request object for client \'thirtyTwoClient\' and sign with the key \'keyI" +
-                        "d\' and encrypt with the key \'keyid4\'", ((string)(null)), table554, "And ");
+                        "d\' and encrypt with the key \'keyid4\'", ((string)(null)), table571, "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table555 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table572 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table555.AddRow(new string[] {
+                table572.AddRow(new string[] {
                             "request",
                             "$request$"});
-                table555.AddRow(new string[] {
+                table572.AddRow(new string[] {
                             "response_type",
                             "code id_token"});
-                table555.AddRow(new string[] {
+                table572.AddRow(new string[] {
                             "client_id",
                             "thirtyTwoClient"});
-                table555.AddRow(new string[] {
+                table572.AddRow(new string[] {
                             "state",
                             "state"});
-                table555.AddRow(new string[] {
+                table572.AddRow(new string[] {
                             "scope",
                             "openid email"});
 #line 52
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table555, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table572, "When ");
 #line hidden
 #line 60
  testRunner.And("extract parameter \'id_token\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

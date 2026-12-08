@@ -89,7 +89,7 @@ namespace SimpleIdServer.IdServer.Api
         {
             jsonWebToken = null;
             string bearerToken;
-            if (TryExtractBearerToken(out bearerToken)) return false;
+            if (!TryExtractBearerToken(out bearerToken)) return false;
             if (string.IsNullOrWhiteSpace(bearerToken)) return false;
             var extractionResult = _jwtBuilder.ReadSelfIssuedJsonWebToken(realm, bearerToken);
             if (extractionResult.Error != null)

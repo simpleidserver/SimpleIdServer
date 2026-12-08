@@ -7,10 +7,12 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using SimpleIdServer.CredentialIssuer.Middlewares;
 using SimpleIdServer.CredentialIssuer.Startup;
 using SimpleIdServer.Did.Crypto;
 using SimpleIdServer.Did.Key;
+using System;
 using System.IO;
 using System.Net.Http;
 using System.Threading;
@@ -31,7 +33,10 @@ builder.Services.AddAuthentication(o =>
 {
     o.Authority = builder.Configuration["Authorization:Issuer"];
     o.RequireHttpsMetadata = false;
-    o.TokenValidationParameters.ValidateAudience = false;
+    // When an audience is configured, only the access tokens issued for the credential issuer are accepted.
+    var audience = builder.Configuration["Authorization:Audience"];
+    o.TokenValidationParameters.ValidateAudience = !string.IsNullOrWhiteSpace(audience);
+    if (!string.IsNullOrWhiteSpace(audience)) o.TokenValidationParameters.ValidAudience = audience;
     if (ignoreCertificateError)
     {
         var handler = new HttpClientHandler
@@ -80,9 +85,13 @@ builder.Services.AddControllers();
 
 builder.Services.AddCredentialIssuer(o =>
 {
-    var serializedPrivateKey = System.IO.File.ReadAllText(Path.Combine(Directory.GetCurrentDirectory(), "privatekey.json"));
+    var privateKeyPath = builder.Configuration["PrivateKeyPath"] ?? Path.Combine(Directory.GetCurrentDirectory(), "privatekey.json");
+    var serializedPrivateKey = System.IO.File.ReadAllText(privateKeyPath);
     var signatureKey = SignatureKeySerializer.Deserialize(serializedPrivateKey);
     var publicDid = builder.Configuration["PublicDid"];
+    // The private key of the demonstration is published in the source code : anyone can issue credentials with it.
+    if (publicDid == DemonstrationKey.PublicDid && builder.Environment.IsProduction())
+        throw new InvalidOperationException("The private key of the demonstration cannot be used in production : generate a new key, set its path in 'PrivateKeyPath' and its DID in 'PublicDid'");
     o.Version = SimpleIdServer.IdServer.CredentialIssuer.CredentialIssuerVersion.ESBI;
     o.ClientId = builder.Configuration["Authorization:ClientId"];
     o.ClientSecret = builder.Configuration["Authorization:ClientSecret"];
@@ -90,7 +99,7 @@ builder.Services.AddCredentialIssuer(o =>
     o.DidDocument = DidKeyResolver.New().Resolve(publicDid, CancellationToken.None).Result;
     o.AsymmKey = signatureKey;
     o.IgnoreHttpsCertificateError = ignoreCertificateError;
-    o.IsDeveloperModeEnabled = true;
+    o.IsDeveloperModeEnabled = builder.Environment.IsDevelopment();
 })
 .UseInMemoryStore(c =>
 {
@@ -105,6 +114,8 @@ static void GeneratePrivateKey()
 {
     var did = DidKeyGenerator.New().GenerateRandomES256Key().Export(false, true);
     var serialized = SignatureKeySerializer.SerializedToJson(did.Key);
+    File.WriteAllText("privatekey.json", serialized);
+    Console.WriteLine($"PublicDid : {did.Document.Id}");
 }
 
 var app = builder.Build();
@@ -131,3 +142,11 @@ app.UseEndpoints(endpoints =>
         pattern: "{controller=Home}/{action=Index}/{id?}");
 });
 app.Run();
+
+/// <summary>
+/// Key of the demonstration, its private key is stored in the file privatekey.json of the source code.
+/// </summary>
+static class DemonstrationKey
+{
+    public const string PublicDid = "did:key:z2dmzD81cgPx8Vki7JbuuMmFYrWPgYoytykUZ3eyqht1j9KbpMAoXtZtunruYnM4gCV65AKAUX2AwEReRhEaf3BRQNJArZPwQdmf9ENZcF8VT13a58WsHeVjJtvAKKPYEibaEfdUxvU7sgxEUTJpjEkq6BJKrRV1JQ1CqhYvGbmJ1WyoUQ";
+}

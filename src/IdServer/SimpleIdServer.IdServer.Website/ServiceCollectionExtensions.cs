@@ -9,8 +9,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using Radzen;
+using SimpleIdServer.IdServer.Builders;
 using SimpleIdServer.IdServer.Helpers;
 using SimpleIdServer.IdServer.Stores;
 using SimpleIdServer.IdServer.UI;
@@ -35,10 +37,14 @@ public static class ServiceCollectionExtensions
         services.AddFluxor(o =>
         {
             o.ScanAssemblies(typeof(ServiceCollectionExtensions).Assembly);
-            o.UseReduxDevTools(rdt =>
+            // The Redux DevTools expose the whole state, secrets included, to the browser : they are enabled only in development.
+            if (builder.Environment.IsDevelopment())
             {
-                rdt.Name = "SimpleIdServer";
-            });
+                o.UseReduxDevTools(rdt =>
+                {
+                    rdt.Name = "SimpleIdServer";
+                });
+            }
         });
         services.AddLogging();
         services.AddDistributedMemoryCache();
@@ -56,6 +62,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IGroupService, GroupEffects>();
         services.AddScoped<IRealmStore, CookieRealmStore>();
         services.AddScoped<IWebsiteHttpClientFactory, WebsiteHttpClientFactory>();
+        services.AddTransient<ILogoutTokenValidator, LogoutTokenValidator>();
         services.AddScoped<DialogService>();
         services.AddScoped<NotificationService>();
         services.AddScoped<ContextMenuService>();
@@ -194,12 +201,17 @@ internal class AdminAuthz
     {
         Callback = (o) =>
         {
-            if(RequiredRoles != null)
+            if(RequiredRoles != null && RequiredRoles.Any())
             {
                 foreach(var requiredRole in RequiredRoles)
                 {
                     o.RequireRole(requiredRole);
                 }
+            }
+            else
+            {
+                // By default, only the users having at least one administrative role can access to the administration website.
+                o.RequireAssertion(ctx => ctx.User.Claims.Any(c => (c.Type == ClaimTypes.Role || c.Type == "role") && RealmRoleBuilder.IsAdministrativeRole(c.Value)));
             }
         };
     }

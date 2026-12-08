@@ -1,6 +1,7 @@
 ﻿// Copyright (c) SimpleIdServer. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using SimpleIdServer.CredentialIssuer.Api.Credential.Services;
@@ -62,7 +63,7 @@ public class CredentialController : BaseController
         if (!string.IsNullOrWhiteSpace(scope))
             authorizedScopes = scope.Split(" ", StringSplitOptions.RemoveEmptyEntries).ToList();
 
-        var validationResult = await Validate(request, authorizedScopes, cancellationToken);
+        var validationResult = await Validate(request, authorizedScopes, Request.GetAbsoluteUriWithVirtualPath(), GetSubject(), cancellationToken);
         if (validationResult.ErrorResult != null) return Build(validationResult.ErrorResult.Value);
         if (validationResult.CredentialConfiguration.IsDeferred)
             return new OkObjectResult(await BuildDeferredCredential(request, validationResult, cancellationToken));
@@ -119,7 +120,8 @@ public class CredentialController : BaseController
             claims = validationResult.Credential.Claims.ToDictionary(c => c.Name, c => c.Value);
         else
         {
-            var userClaims = await _userCredentialClaimStore.Resolve(validationResult.Subject, validationResult.CredentialConfiguration.Claims, cancellationToken);
+            // The claims belong to the end-user authenticated by the access token, never to the holder of the key used in the proof.
+            var userClaims = await _userCredentialClaimStore.Resolve(validationResult.TokenSubject, validationResult.CredentialConfiguration.Claims, cancellationToken);
             claims = userClaims.ToDictionary(c => c.Name, c => c.Value);
         }
 
@@ -139,6 +141,8 @@ public class CredentialController : BaseController
     private async Task<CredentialValidationResult> Validate(
         CredentialRequest credentialRequest, 
         List<string> authorizedScopes, 
+        string credentialIssuer,
+        string tokenSubject,
         CancellationToken cancellationToken)
     {
         string subject = null;
@@ -155,7 +159,7 @@ public class CredentialController : BaseController
             if (string.IsNullOrWhiteSpace(credentialRequest.Proof.ProofType)) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.BadRequest, ErrorCodes.INVALID_CREDENTIAL_REQUEST, string.Format(ErrorMessages.MISSING_PARAMETER, CredentialRequestNames.ProofType)));
             var proofType = _keyProofTypeValidators.SingleOrDefault(v => v.Type == credentialRequest.Proof.ProofType);
             if (proofType == null) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.BadRequest, ErrorCodes.INVALID_CREDENTIAL_REQUEST, string.Format(ErrorMessages.INVALID_PROOF_FORMAT, credentialRequest.Proof.ProofType)));
-            var proofTypeValidationResult = await proofType.Validate(credentialRequest.Proof, cancellationToken);
+            var proofTypeValidationResult = await proofType.Validate(credentialRequest.Proof, credentialIssuer, cancellationToken);
             if (!proofTypeValidationResult.IsValid) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.BadRequest, ErrorCodes.INVALID_PROOF, proofTypeValidationResult.ErrorMessage));
             subject = proofTypeValidationResult.Subject;
             nonce = proofTypeValidationResult.CNonce;
@@ -188,13 +192,17 @@ public class CredentialController : BaseController
             if (header == null) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.BadRequest, ErrorCodes.INVALID_CREDENTIAL_REQUEST, ErrorMessages.CREDENTIAL_TYPE_CANNOT_BE_EXTRACTED));
             var credentialConfiguration = await _credentialConfigurationStore.GetByTypeAndFormat(header.Type, credentialRequest.Format, cancellationToken);
             if (credentialConfiguration == null) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.BadRequest, ErrorCodes.UNSUPPORTED_CREDENTIAL_TYPE, string.Format(ErrorMessages.UNSUPPORTED_CREDENTIAL_TYPE, header.Type)));
-            // if (!string.IsNullOrWhiteSpace(credentialConfiguration.Scope) && !authorizedScopes.Any(s => credentialConfiguration.Scope == s)) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.Unauthorized, ErrorCodes.UNAUTHORIZED, string.Format(ErrorMessages.UNAUTHORIZED_TO_ACCESS, header.Type))); 
-            return CredentialValidationResult.Ok(formatter, credentialConfiguration, subject, nonce);
+            // The access token must be authorized to issue the credential, either with its scope or with its authorization_details.
+            if (!IsAuthorized(credentialConfiguration, authorizedScopes)) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.Unauthorized, ErrorCodes.UNAUTHORIZED, string.Format(ErrorMessages.UNAUTHORIZED_CREDENTIAL, header.Type)));
+            if (string.IsNullOrWhiteSpace(subject)) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.BadRequest, ErrorCodes.INVALID_PROOF, ErrorMessages.MISSING_PROOF));
+            return CredentialValidationResult.Ok(formatter, credentialConfiguration, subject, nonce, tokenSubject);
         }
 
         var credential = await _credentialStore.GetByCredentialId(credentialRequest.Credentialidentifier, cancellationToken);
-        if (credential == null) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.BadRequest, ErrorCodes.INVALID_CREDENTIAL_REQUEST, string.Format(ErrorMessages.UNKNOWN_CREDENTIAL_ID, credentialRequest.Credentialidentifier)));
-        return CredentialValidationResult.Ok(_formatters.Single(f => f.Format == credential.Configuration.Format), credential, subject, nonce);
+        // The credential must belong to the end-user authenticated by the access token.
+        if (credential == null || credential.Subject != tokenSubject) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.BadRequest, ErrorCodes.INVALID_CREDENTIAL_REQUEST, string.Format(ErrorMessages.UNKNOWN_CREDENTIAL_ID, credentialRequest.Credentialidentifier)));
+        if (string.IsNullOrWhiteSpace(subject)) return CredentialValidationResult.Error(new ErrorResult(HttpStatusCode.BadRequest, ErrorCodes.INVALID_PROOF, ErrorMessages.MISSING_PROOF));
+        return CredentialValidationResult.Ok(_formatters.Single(f => f.Format == credential.Configuration.Format), credential, subject, nonce, tokenSubject);
     }
 
     private class CredentialValidationResult : BaseValidationResult
@@ -203,15 +211,16 @@ public class CredentialController : BaseController
         {
         }
 
-        private CredentialValidationResult(ICredentialFormatter formatter, Domains.CredentialConfiguration credentialConfiguration, string subject, string nonce)
+        private CredentialValidationResult(ICredentialFormatter formatter, Domains.CredentialConfiguration credentialConfiguration, string subject, string nonce, string tokenSubject)
         {
             Formatter = formatter;
             CredentialConfiguration = credentialConfiguration;
             Subject = subject;
             Nonce = nonce;
+            TokenSubject = tokenSubject;
         }
 
-        private CredentialValidationResult(ICredentialFormatter formatter, Domains.Credential credential, string subject, string nonce) : this(formatter,  credential.Configuration, subject, nonce)
+        private CredentialValidationResult(ICredentialFormatter formatter, Domains.Credential credential, string subject, string nonce, string tokenSubject) : this(formatter,  credential.Configuration, subject, nonce, tokenSubject)
         {
             Credential = credential;
         }
@@ -224,14 +233,51 @@ public class CredentialController : BaseController
 
         public string Nonce { get; private set; }
 
+        /// <summary>
+        /// Subject of the access token.
+        /// </summary>
+        public string TokenSubject { get; private set; }
+
         public Domains.Credential Credential { get; private set; }
 
-        public static CredentialValidationResult Ok(ICredentialFormatter formatter, Domains.CredentialConfiguration credentialConfiguration, string subject, string nonce) 
-            => new CredentialValidationResult(formatter, credentialConfiguration, subject, nonce);
+        public static CredentialValidationResult Ok(ICredentialFormatter formatter, Domains.CredentialConfiguration credentialConfiguration, string subject, string nonce, string tokenSubject) 
+            => new CredentialValidationResult(formatter, credentialConfiguration, subject, nonce, tokenSubject);
 
-        public static CredentialValidationResult Ok(ICredentialFormatter formatter, Domains.Credential credential, string subject, string nonce) => new CredentialValidationResult(formatter, credential, subject, nonce);
+        public static CredentialValidationResult Ok(ICredentialFormatter formatter, Domains.Credential credential, string subject, string nonce, string tokenSubject) => new CredentialValidationResult(formatter, credential, subject, nonce, tokenSubject);
 
         public static CredentialValidationResult Error(ErrorResult error) => new CredentialValidationResult(error);
+    }
+
+    private string GetSubject()
+        => User.Claims.FirstOrDefault(c => c.Type == "sub")?.Value ?? User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+
+    private bool IsAuthorized(Domains.CredentialConfiguration credentialConfiguration, List<string> authorizedScopes)
+    {
+        if (!string.IsNullOrWhiteSpace(credentialConfiguration.Scope) && authorizedScopes.Contains(credentialConfiguration.Scope)) return true;
+        foreach (var claim in User.Claims.Where(c => c.Type == "authorization_details"))
+        {
+            JsonNode node;
+            try
+            {
+                node = JsonNode.Parse(claim.Value);
+            }
+            catch
+            {
+                continue;
+            }
+
+            var authorizationDetails = node is JsonArray arr ? arr.OfType<JsonObject>() : node is JsonObject obj ? new[] { obj } : Enumerable.Empty<JsonObject>();
+            foreach (var authorizationDetail in authorizationDetails)
+            {
+                if (authorizationDetail["type"]?.ToString() != "openid_credential") continue;
+                if (authorizationDetail["credential_configuration_id"]?.ToString() is string configurationId && configurationId == credentialConfiguration.ServerId) return true;
+                if (authorizationDetail["format"]?.ToString() != credentialConfiguration.Format) continue;
+                var types = (authorizationDetail["types"] as JsonArray) ?? (authorizationDetail["credential_definition"]?["type"] as JsonArray);
+                if (types != null && types.Any(t => t?.ToString() == credentialConfiguration.Type)) return true;
+            }
+        }
+
+        return false;
     }
 
     private List<string> GetCredentialIdentifiers()

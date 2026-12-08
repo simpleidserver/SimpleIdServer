@@ -128,36 +128,32 @@ public abstract class BaseOTPRegisterController<TOptions, TViewModel> : BaseRegi
         }
 
         // 3. Send the confirmation code.
-        var options = GetOptions();
-        var optAlg = options.OTPAlg;
-        var otpAuthenticator = _otpAuthenticators.First(o => o.Alg == optAlg);
         if (viewModel.Action == "SENDCONFIRMATIONCODE")
         {
             return await SendConfirmationCode();
         }
 
         // 4. Check the confirmation code.
-        var enteredOtpCode = viewModel.OTPCode;
-        var isOtpCodeCorrect = otpAuthenticator.Verify(enteredOtpCode, new UserCredential
+        // The code is bound to the destination (email or phone number) it was sent to, and can be tried a limited number of times.
+        var confirmationCodeKey = GetConfirmationCodeKey(prefix, viewModel.Value);
+        var confirmationCode = await GetConfirmationCode(confirmationCodeKey, cancellationToken);
+        if (confirmationCode == null || !SecureCodeGenerator.AreEqual(confirmationCode.CodeHash, SecureCodeGenerator.Hash(viewModel.OTPCode)))
         {
-            OTPAlg = optAlg,
-            Value = options.OTPValue,
-            OTPCounter = options.OTPCounter,
-            CredentialType = UserCredential.OTP,
-            IsActive = true
-        });
-        if (!isOtpCodeCorrect)
-        {
+            if (confirmationCode != null)
+            {
+                confirmationCode.NbAttempts++;
+                if (confirmationCode.NbAttempts >= MaxConfirmationCodeAttempts) await DistributedCache.RemoveAsync(confirmationCodeKey, cancellationToken);
+                else await SetConfirmationCode(confirmationCodeKey, confirmationCode, cancellationToken);
+            }
+
             result.SetErrorMessage(RegisterFormErrorMessages.OtpCodeIsInvalid);
             result.SetInput(viewModel);
             return View(result);
         }
 
         // 5. Update the user.
-        var key = enteredOtpCode.ToString();
-        var value = await DistributedCache.GetStringAsync(key);
-        await DistributedCache.RemoveAsync(key);
-        viewModel.Value = value;
+        await DistributedCache.RemoveAsync(confirmationCodeKey, cancellationToken);
+        viewModel.Value = confirmationCode.Value;
         if (User.Identity.IsAuthenticated) return await UpdateAuthenticatedUser();
 
         // 6. Register a user.
@@ -165,14 +161,9 @@ public abstract class BaseOTPRegisterController<TOptions, TViewModel> : BaseRegi
 
         async Task<IActionResult> SendConfirmationCode()
         {
-            var otpCode = otpAuthenticator.GenerateOtp(new Domains.UserCredential
-            {
-                OTPAlg = optAlg,
-                Value = options.OTPValue,
-                OTPCounter = options.OTPCounter,
-                CredentialType = UserCredential.OTP,
-                IsActive = true
-            });
+            // The code is a random value: it is never derived from a key shared by all the users.
+            var otpCode = SecureCodeGenerator.GenerateNumericCode();
+            var options = GetOptions();
             try
             {
                 await _userNotificationService.Send("One Time Password", string.Format(options.HttpBody, otpCode), new Dictionary<string, string>(), viewModel.Value);
@@ -185,10 +176,12 @@ public abstract class BaseOTPRegisterController<TOptions, TViewModel> : BaseRegi
                 return View(result);
             }
 
-            await DistributedCache.SetStringAsync(otpCode, viewModel.Value, new DistributedCacheEntryOptions
+            await SetConfirmationCode(GetConfirmationCodeKey(prefix, viewModel.Value), new OtpConfirmationCode
             {
-                SlidingExpiration = TimeSpan.FromHours(2)
-            });
+                CodeHash = SecureCodeGenerator.Hash(otpCode),
+                Value = viewModel.Value,
+                NbAttempts = 0
+            }, cancellationToken);
             result.SetSuccessMessage(RegisterFormSuccessMessages.OtpCodeIsSent);
             result.SetInput(viewModel);
             return View(result);
@@ -215,6 +208,32 @@ public abstract class BaseOTPRegisterController<TOptions, TViewModel> : BaseRegi
         {
             return await base.CreateUser(result, userRegistrationProgress, viewModel, prefix, Amr, viewModel.ReturnUrl);
         }
+    }
+
+    private const int MaxConfirmationCodeAttempts = 5;
+    private static readonly TimeSpan ConfirmationCodeLifetime = TimeSpan.FromMinutes(10);
+
+    private string GetConfirmationCodeKey(string realm, string value)
+        => $"otpregister_{SecureCodeGenerator.Hash($"{realm}|{Amr}|{value}")}";
+
+    private async Task<OtpConfirmationCode> GetConfirmationCode(string key, CancellationToken cancellationToken)
+    {
+        var json = await DistributedCache.GetStringAsync(key, cancellationToken);
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        return System.Text.Json.JsonSerializer.Deserialize<OtpConfirmationCode>(json);
+    }
+
+    private Task SetConfirmationCode(string key, OtpConfirmationCode confirmationCode, CancellationToken cancellationToken)
+        => DistributedCache.SetStringAsync(key, System.Text.Json.JsonSerializer.Serialize(confirmationCode), new DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = ConfirmationCodeLifetime
+        }, cancellationToken);
+
+    private class OtpConfirmationCode
+    {
+        public string CodeHash { get; set; }
+        public string Value { get; set; }
+        public int NbAttempts { get; set; }
     }
 
     protected abstract void Enrich(TViewModel viewModel, User user);

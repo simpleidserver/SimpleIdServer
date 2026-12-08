@@ -6,6 +6,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace SimpleIdServer.Scim.ApiKeyAuth;
@@ -31,8 +33,10 @@ public class ApiKeyProvider : IApiKeyProvider
             var splitted = key.Split(" ", StringSplitOptions.RemoveEmptyEntries);
             if (splitted.Count() != 2) return Task.FromResult(result);
             var expectedKey = splitted[1];
-            var storedKey = _configuration.ApiKeys.SingleOrDefault(k => k.Value == expectedKey);
+            var storedKey = (_configuration.ApiKeys ?? new List<ApiKeyConfiguration>()).FirstOrDefault(k => IsEqual(k.Value, expectedKey));
             if (storedKey == null) return Task.FromResult(result);
+            if (ApiKeysConfiguration.PublicDemonstrationKeys.Contains(storedKey.Value))
+                _logger.LogWarning("The API key of '{Owner}' is a public demonstration key, it must be replaced", storedKey.Owner);
             result = new ApiKey(key, storedKey.Owner, storedKey.Scopes);
             return Task.FromResult(result);
         }
@@ -41,5 +45,11 @@ public class ApiKeyProvider : IApiKeyProvider
             _logger.LogError(exception, exception.Message);
             throw;
         }
+    }
+
+    private static bool IsEqual(string storedValue, string receivedValue)
+    {
+        if (string.IsNullOrEmpty(storedValue) || string.IsNullOrEmpty(receivedValue)) return false;
+        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(storedValue), Encoding.UTF8.GetBytes(receivedValue));
     }
 }

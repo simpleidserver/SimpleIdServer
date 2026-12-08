@@ -7,6 +7,7 @@ using SimpleIdServer.IdServer.Domains;
 using SimpleIdServer.IdServer.Exceptions;
 using SimpleIdServer.IdServer.Helpers;
 using SimpleIdServer.IdServer.Resources;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -53,7 +54,6 @@ public class ResetPasswordParameter
 
 public abstract class BaseOTPResetPasswordService : IResetPasswordService
 {
-    private readonly IEnumerable<IOTPAuthenticator> _otpAuthenticators;
     private readonly IUserNotificationService _notificationService;
     private readonly IGrantedTokenHelper _grantedTokenHelper;
     private readonly IAuthenticationHelper _authenticationHelper;
@@ -66,7 +66,6 @@ public abstract class BaseOTPResetPasswordService : IResetPasswordService
         IAuthenticationHelper authenticationHelper)
     {
         Configuration =  configuration;
-        _otpAuthenticators = otpAuthenticators;
         _notificationService = notificationService;
         _grantedTokenHelper = grantedTokenHelper;
         _authenticationHelper = authenticationHelper;
@@ -81,59 +80,33 @@ public abstract class BaseOTPResetPasswordService : IResetPasswordService
         var destination = GetDestination(parameter.User);
         var login = _authenticationHelper.GetLogin(parameter.User);
         if (string.IsNullOrWhiteSpace(destination)) throw new OAuthException(ErrorCodes.INVALID_REQUEST, Global.MissingDestination);
-        var otpOptions = GetOTPOptions();
-        var otpAuthenticator = _otpAuthenticators.First(o => o.Alg == otpOptions.OTPAlg);
-        var userCredential = new Domains.UserCredential
-        {
-            OTPAlg = otpOptions.OTPAlg,
-            Value = otpOptions.OTPValue,
-            OTPCounter = otpOptions.OTPCounter,
-            CredentialType = UserCredential.OTP,
-            TOTPStep = otpOptions.TOTPStep,
-            HOTPWindow = otpOptions.HOTPWindow,
-            IsActive = true
-        };
-        var otp = otpAuthenticator.GenerateOtp(userCredential);
+        // The code is an unguessable random value, unique to this request.
+        // It must never be derived from a key shared by all the users, otherwise anyone knowing the key could reset any password.
+        var code = SecureCodeGenerator.GenerateToken();
         var link = parameter.Link;
-        link = $"{link}?code={otp}";
+        link = $"{link}?code={Uri.EscapeDataString(code)}";
         if (!string.IsNullOrWhiteSpace(parameter.ReturnUrl))
-            link = $"{link}&returnUrl={parameter.ReturnUrl}";
+            link = $"{link}&returnUrl={Uri.EscapeDataString(parameter.ReturnUrl)}";
         var message = string.Format(parameter.Body, link);
+        await _grantedTokenHelper.AddResetPasswordLink(code, login, parameter.Realm, parameter.DefaultExpirationTime, cancellationToken);
         await _notificationService.Send(parameter.Title,
             message,
             new Dictionary<string, string>(),
             destination);
-        var expirationTimeInSeconds = GetExpirationTimeInSeconds(userCredential, otpOptions, parameter);
-        await _grantedTokenHelper.AddResetPasswordLink(otp, login, parameter.Realm, expirationTimeInSeconds, cancellationToken);
     }
 
     public async Task<ResetPasswordLink> Verify(string code, CancellationToken cancellationToken)
     {
-        var otpOptions = GetOTPOptions();
-        var otpAuthenticator = _otpAuthenticators.First(o => o.Alg == otpOptions.OTPAlg);
-        if (!otpAuthenticator.Verify(code, new Domains.UserCredential
-        {
-            OTPAlg = otpOptions.OTPAlg,
-            Value = otpOptions.OTPValue,
-            OTPCounter = otpOptions.OTPCounter,
-            CredentialType = UserCredential.OTP,
-            IsActive = true
-        })) return null;
-        var passwordLink = await _grantedTokenHelper.GetResetPasswordLink(code.ToString(), cancellationToken);
+        if (string.IsNullOrWhiteSpace(code)) return null;
+        var passwordLink = await _grantedTokenHelper.GetResetPasswordLink(code, cancellationToken);
         if (passwordLink == null) return null;
         return passwordLink;
     }
 
     public abstract string GetDestination(User user);
 
-    protected abstract IOTPRegisterOptions GetOTPOptions();
-
-    private double GetExpirationTimeInSeconds(
-        UserCredential credential, 
-        IOTPRegisterOptions otpOptions,
-        ResetPasswordParameter parameter)
-    {
-        if (credential.OTPAlg == OTPAlgs.TOTP) return otpOptions.TOTPStep;
-        return parameter.DefaultExpirationTime;
-    }
+    /// <summary>
+    /// The OTP options are no longer used to generate the reset password link.
+    /// </summary>
+    protected virtual IOTPRegisterOptions GetOTPOptions() => null;
 }

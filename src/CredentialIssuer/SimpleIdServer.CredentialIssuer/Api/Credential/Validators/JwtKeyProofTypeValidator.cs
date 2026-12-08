@@ -24,7 +24,13 @@ public class JwtKeyProofTypeValidator : IKeyProofTypeValidator
 
     public string Type => "jwt";
 
-    public async Task<KeyProofTypeValidationResult> Validate(CredentialProofRequest request, CancellationToken cancellationToken)
+    /// <summary>
+    /// Maximum age of a proof : a proof can only be used during a short period of time.
+    /// </summary>
+    public static TimeSpan ProofLifetime = TimeSpan.FromMinutes(5);
+    private static TimeSpan ClockSkew = TimeSpan.FromMinutes(1);
+
+    public async Task<KeyProofTypeValidationResult> Validate(CredentialProofRequest request, string credentialIssuer, CancellationToken cancellationToken)
     {
         const string type = "openid4vci-proof+jwt";
         const string none = "none";
@@ -42,6 +48,12 @@ public class JwtKeyProofTypeValidator : IKeyProofTypeValidator
             if (resolver == null) return KeyProofTypeValidationResult.Error(string.Format(ErrorMessages.UNSUPPORTED_DID_METHOD, did.Method));
             var result = await resolver.Resolve(jwt.Kid, cancellationToken);
             if (!DidJsonWebTokenHandler.New().CheckJwt(request.Jwt, result, jwt.Kid)) return KeyProofTypeValidationResult.Error(ErrorMessages.INVALID_PROOF_SIG);
+            // https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html#name-jwt-proof-type : the proof is bound to the credential issuer and must be recent.
+            if (!string.IsNullOrWhiteSpace(credentialIssuer) && !jwt.Audiences.Any(a => a.TrimEnd('/') == credentialIssuer.TrimEnd('/')))
+                return KeyProofTypeValidationResult.Error(string.Format(ErrorMessages.INVALID_PROOF_AUDIENCE, credentialIssuer));
+            var currentDateTime = DateTime.UtcNow;
+            if (jwt.IssuedAt == DateTime.MinValue || jwt.IssuedAt < currentDateTime.Subtract(ProofLifetime) || jwt.IssuedAt > currentDateTime.Add(ClockSkew))
+                return KeyProofTypeValidationResult.Error(ErrorMessages.INVALID_PROOF_IAT);
             string nonce = null;
             var nonceClaim = jwt.Claims.SingleOrDefault(c => c.Type == "nonce");
             if (nonceClaim != null)

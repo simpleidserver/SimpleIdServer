@@ -98,23 +98,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table498 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table515 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table498.AddRow(new string[] {
+                table515.AddRow(new string[] {
                             "client_id",
                             "fiftySevenClient"});
-                table498.AddRow(new string[] {
+                table515.AddRow(new string[] {
                             "client_secret",
                             "password"});
-                table498.AddRow(new string[] {
+                table515.AddRow(new string[] {
                             "scope",
                             "register"});
-                table498.AddRow(new string[] {
+                table515.AddRow(new string[] {
                             "grant_type",
                             "client_credentials"});
 #line 5
- testRunner.When("execute HTTP POST request \'http://localhost/token\'", ((string)(null)), table498, "When ");
+ testRunner.When("execute HTTP POST request \'http://localhost/token\'", ((string)(null)), table515, "When ");
 #line hidden
 #line 12
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -122,89 +122,89 @@ this.ScenarioInitialize(scenarioInfo);
 #line 13
  testRunner.And("extract parameter \'access_token\' from JSON body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table499 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table516 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "Authorization",
                             "Bearer $access_token$"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "redirect_uris",
                             "[\"https://web.com\"]"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "response_types",
                             "[\"token\"]"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "grant_types",
                             "[\"implicit\"]"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "client_name",
                             "name"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "client_name#fr",
                             "nom"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "client_name#en",
                             "name"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "application_type",
                             "web"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "token_endpoint_auth_method",
                             "client_secret_jwt"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "sector_identifier_uri",
                             "https://localhost/sector"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "subject_type",
                             "public"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "id_token_signed_response_alg",
                             "RS256"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "id_token_encrypted_response_alg",
                             "RSA-OAEP"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "id_token_encrypted_response_enc",
                             "A256CBC-HS512"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "userinfo_signed_response_alg",
                             "RS256"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "userinfo_encrypted_response_alg",
                             "RSA-OAEP"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "userinfo_encrypted_response_enc",
                             "A256CBC-HS512"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "request_object_signing_alg",
                             "RS256"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "request_object_encryption_alg",
                             "RSA-OAEP"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "request_object_encryption_enc",
                             "A256CBC-HS512"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "default_max_age",
                             "2"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "require_auth_time",
                             "true"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "default_acr_values",
                             "[\"a\",\"b\"]"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "post_logout_redirect_uris",
                             "[\"http://localhost/logout\"]"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "initiate_login_uri",
                             "https://localhost/loginuri"});
-                table499.AddRow(new string[] {
+                table516.AddRow(new string[] {
                             "dpop_bound_access_tokens",
                             "true"});
 #line 15
- testRunner.And("execute HTTP POST JSON request \'http://localhost/register\'", ((string)(null)), table499, "And ");
+ testRunner.And("execute HTTP POST JSON request \'http://localhost/register\'", ((string)(null)), table516, "And ");
 #line hidden
 #line 44
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -315,23 +315,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table500 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table517 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table500.AddRow(new string[] {
+                table517.AddRow(new string[] {
                             "client_id",
                             "fiftySevenClient"});
-                table500.AddRow(new string[] {
+                table517.AddRow(new string[] {
                             "client_secret",
                             "password"});
-                table500.AddRow(new string[] {
+                table517.AddRow(new string[] {
                             "scope",
                             "register"});
-                table500.AddRow(new string[] {
+                table517.AddRow(new string[] {
                             "grant_type",
                             "client_credentials"});
 #line 76
- testRunner.When("execute HTTP POST request \'http://localhost/token\'", ((string)(null)), table500, "When ");
+ testRunner.When("execute HTTP POST request \'http://localhost/token\'", ((string)(null)), table517, "When ");
 #line hidden
 #line 83
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -339,86 +339,86 @@ this.ScenarioInitialize(scenarioInfo);
 #line 84
  testRunner.And("extract parameter \'access_token\' from JSON body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table501 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table518 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "Authorization",
                             "Bearer $access_token$"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "redirect_uris",
                             "[\"https://web.com\"]"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "response_types",
                             "[\"token\"]"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "grant_types",
                             "[\"implicit\"]"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "client_name",
                             "name"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "client_name#fr",
                             "nom"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "client_name#en",
                             "name"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "application_type",
                             "web"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "token_endpoint_auth_method",
                             "client_secret_jwt"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "sector_identifier_uri",
                             "https://localhost/sector"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "subject_type",
                             "public"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "id_token_signed_response_alg",
                             "RS256"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "id_token_encrypted_response_alg",
                             "RSA-OAEP"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "id_token_encrypted_response_enc",
                             "A256CBC-HS512"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "userinfo_signed_response_alg",
                             "RS256"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "userinfo_encrypted_response_alg",
                             "RSA-OAEP"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "userinfo_encrypted_response_enc",
                             "A256CBC-HS512"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "request_object_signing_alg",
                             "RS256"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "request_object_encryption_alg",
                             "RSA-OAEP"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "request_object_encryption_enc",
                             "A256CBC-HS512"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "default_max_age",
                             "2"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "require_auth_time",
                             "true"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "default_acr_values",
                             "[\"a\",\"b\"]"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "post_logout_redirect_uris",
                             "[\"http://localhost/logout\"]"});
-                table501.AddRow(new string[] {
+                table518.AddRow(new string[] {
                             "initiate_login_uri",
                             "https://localhost/loginuri"});
 #line 86
- testRunner.And("execute HTTP POST JSON request \'http://localhost/register\'", ((string)(null)), table501, "And ");
+ testRunner.And("execute HTTP POST JSON request \'http://localhost/register\'", ((string)(null)), table518, "And ");
 #line hidden
 #line 114
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -429,14 +429,14 @@ this.ScenarioInitialize(scenarioInfo);
 #line 116
  testRunner.And("extract parameter \'registration_access_token\' from JSON body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table502 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table519 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table502.AddRow(new string[] {
+                table519.AddRow(new string[] {
                             "Authorization",
                             "Bearer $registration_access_token$"});
 #line 117
- testRunner.And("execute HTTP GET request \'http://localhost/register/$client_id$\'", ((string)(null)), table502, "And ");
+ testRunner.And("execute HTTP GET request \'http://localhost/register/$client_id$\'", ((string)(null)), table519, "And ");
 #line hidden
 #line 121
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

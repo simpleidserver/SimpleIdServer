@@ -160,6 +160,10 @@ namespace SimpleIdServer.IdServer.Api.Token.Handlers
                     var claims = GetClaims(originalJwsPayload, jwsPayload);
                     var authDetails = GetAuthorizationDetails(originalJwsPayload, jwsPayload);
                     var extractionResult = await _audienceHelper.Extract(context.Realm ?? Constants.DefaultRealm, scopes, resources, new List<string>(), authDetails, cancellationToken);
+                    // The refreshed grant cannot be larger than the grant originally authorized.
+                    var authorizedRequest = originalJwsPayload ?? jwsPayload;
+                    var authorizedGrant = await _audienceHelper.Extract(context.Realm ?? Constants.DefaultRealm, authorizedRequest.GetScopesFromAuthorizationRequest(), authorizedRequest.GetResourcesFromAuthorizationRequest(), new List<string>(), authorizedRequest.GetAuthorizationDetailsFromAuthorizationRequest(), cancellationToken);
+                    RestrictToAuthorizedGrant(scopes, resources, authorizedRequest, authorizedGrant, extractionResult);
                     scopeLst = extractionResult.Scopes;
                     var result = BuildResult(context, extractionResult.Scopes);
                     await Authenticate(jwsPayload, context, tokenResult, cancellationToken);

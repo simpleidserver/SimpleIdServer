@@ -62,6 +62,12 @@ namespace SimpleIdServer.IdServer.Fido.Services
                 return CredentialsValidationResult.Error(AuthFormErrorMessages.SessionNotValidated, AuthFormErrorMessages.SessionNotValidated);
             }
 
+            // The session must have been validated by an authenticator of the user who is authenticating.
+            if (sessionRecord.UserId != authenticatedUser.Id)
+            {
+                return CredentialsValidationResult.Error(AuthFormErrorMessages.UnknownSession, AuthFormErrorMessages.UnknownSession);
+            }
+
             return CredentialsValidationResult.Ok(authenticatedUser, false);
         }
     }

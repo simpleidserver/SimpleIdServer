@@ -99,17 +99,17 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table355 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table361 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table355.AddRow(new string[] {
+                table361.AddRow(new string[] {
                             "grant_type",
                             "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
-                table355.AddRow(new string[] {
+                table361.AddRow(new string[] {
                             "client_id",
                             "invalid"});
 #line 5
- testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table355, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table361, "When ");
 #line hidden
 #line 10
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -145,20 +145,20 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table356 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table362 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table356.AddRow(new string[] {
+                table362.AddRow(new string[] {
                             "grant_type",
                             "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
-                table356.AddRow(new string[] {
+                table362.AddRow(new string[] {
                             "client_id",
                             "fiftySevenClient"});
-                table356.AddRow(new string[] {
+                table362.AddRow(new string[] {
                             "client_secret",
                             "password"});
 #line 16
- testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table356, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table362, "When ");
 #line hidden
 #line 22
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -195,20 +195,20 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table357 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table363 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table357.AddRow(new string[] {
+                table363.AddRow(new string[] {
                             "grant_type",
                             "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
-                table357.AddRow(new string[] {
+                table363.AddRow(new string[] {
                             "client_id",
                             "fiftyNineClient"});
-                table357.AddRow(new string[] {
+                table363.AddRow(new string[] {
                             "client_secret",
                             "password"});
 #line 28
- testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table357, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table363, "When ");
 #line hidden
 #line 34
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -244,23 +244,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table358 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table364 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table358.AddRow(new string[] {
+                table364.AddRow(new string[] {
                             "grant_type",
                             "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
-                table358.AddRow(new string[] {
+                table364.AddRow(new string[] {
                             "client_id",
                             "sixtyClient"});
-                table358.AddRow(new string[] {
+                table364.AddRow(new string[] {
                             "client_secret",
                             "password"});
-                table358.AddRow(new string[] {
+                table364.AddRow(new string[] {
                             "pre-authorized_code",
                             "code"});
 #line 40
- testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table358, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table364, "When ");
 #line hidden
 #line 47
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -296,23 +296,23 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table359 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table365 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table359.AddRow(new string[] {
+                table365.AddRow(new string[] {
                             "grant_type",
                             "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
-                table359.AddRow(new string[] {
+                table365.AddRow(new string[] {
                             "client_id",
                             "fiftyNineClient"});
-                table359.AddRow(new string[] {
+                table365.AddRow(new string[] {
                             "client_secret",
                             "password"});
-                table359.AddRow(new string[] {
+                table365.AddRow(new string[] {
                             "pre-authorized_code",
                             "code"});
 #line 53
- testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table359, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table365, "When ");
 #line hidden
 #line 60
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -324,6 +324,312 @@ this.ScenarioInitialize(scenarioInfo);
  testRunner.And("JSON \'$.error\'=\'invalid_grant\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
 #line 63
+ testRunner.And("JSON \'$.error_description\'=\'either the pre-authorized code has expired or is inva" +
+                        "lid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="transaction code of the pre-authorized code is required even if the client doesn\'" +
+            "t require it")]
+        [Xunit.TraitAttribute("FeatureTitle", "PreAuthorizedCodeErrors")]
+        [Xunit.TraitAttribute("Description", "transaction code of the pre-authorized code is required even if the client doesn\'" +
+            "t require it")]
+        public void TransactionCodeOfThePre_AuthorizedCodeIsRequiredEvenIfTheClientDoesntRequireIt()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("transaction code of the pre-authorized code is required even if the client doesn\'" +
+                    "t require it", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 65
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+                TechTalk.SpecFlow.Table table366 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table366.AddRow(new string[] {
+                            "sub",
+                            "otpUser"});
+                table366.AddRow(new string[] {
+                            "iss",
+                            "https://localhost:8080"});
+#line 66
+ testRunner.Given("build access_token and sign with the key \'keyid\'", ((string)(null)), table366, "Given ");
+#line hidden
+                TechTalk.SpecFlow.Table table367 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table367.AddRow(new string[] {
+                            "grant_type",
+                            "urn:ietf:params:oauth:grant-type:exchange-pre-authorized_code"});
+                table367.AddRow(new string[] {
+                            "client_id",
+                            "seventyTwoClient"});
+                table367.AddRow(new string[] {
+                            "client_secret",
+                            "password"});
+                table367.AddRow(new string[] {
+                            "subject_token",
+                            "$access_token$"});
+                table367.AddRow(new string[] {
+                            "subject_token_type",
+                            "urn:ietf:params:oauth:token-type:access_token"});
+                table367.AddRow(new string[] {
+                            "scope",
+                            "UniversityCredential"});
+#line 71
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table367, "When ");
+#line hidden
+#line 80
+ testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 81
+ testRunner.And("extract parameter \'$.pre-authorized_code\' from JSON body into \'preAuthorizedCode\'" +
+                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+                TechTalk.SpecFlow.Table table368 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table368.AddRow(new string[] {
+                            "grant_type",
+                            "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
+                table368.AddRow(new string[] {
+                            "client_id",
+                            "seventyThreeClient"});
+                table368.AddRow(new string[] {
+                            "client_secret",
+                            "password"});
+                table368.AddRow(new string[] {
+                            "pre-authorized_code",
+                            "$preAuthorizedCode$"});
+#line 83
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table368, "And ");
+#line hidden
+#line 90
+ testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 91
+ testRunner.Then("HTTP status code equals to \'400\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 92
+ testRunner.And("JSON \'$.error\'=\'invalid_request\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 93
+ testRunner.And("JSON \'$.error_description\'=\'missing parameter tx_code\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+            }
+            this.ScenarioCleanup();
+        }
+        
+        [Xunit.SkippableFactAttribute(DisplayName="pre-authorized code is revoked after too many invalid transaction codes")]
+        [Xunit.TraitAttribute("FeatureTitle", "PreAuthorizedCodeErrors")]
+        [Xunit.TraitAttribute("Description", "pre-authorized code is revoked after too many invalid transaction codes")]
+        public void Pre_AuthorizedCodeIsRevokedAfterTooManyInvalidTransactionCodes()
+        {
+            string[] tagsOfScenario = ((string[])(null));
+            System.Collections.Specialized.OrderedDictionary argumentsOfScenario = new System.Collections.Specialized.OrderedDictionary();
+            TechTalk.SpecFlow.ScenarioInfo scenarioInfo = new TechTalk.SpecFlow.ScenarioInfo("pre-authorized code is revoked after too many invalid transaction codes", null, tagsOfScenario, argumentsOfScenario, featureTags);
+#line 95
+this.ScenarioInitialize(scenarioInfo);
+#line hidden
+            if ((TagHelper.ContainsIgnoreTag(tagsOfScenario) || TagHelper.ContainsIgnoreTag(featureTags)))
+            {
+                testRunner.SkipScenario();
+            }
+            else
+            {
+                this.ScenarioStart();
+                TechTalk.SpecFlow.Table table369 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table369.AddRow(new string[] {
+                            "sub",
+                            "otpUser"});
+                table369.AddRow(new string[] {
+                            "iss",
+                            "https://localhost:8080"});
+#line 96
+ testRunner.Given("build access_token and sign with the key \'keyid\'", ((string)(null)), table369, "Given ");
+#line hidden
+                TechTalk.SpecFlow.Table table370 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table370.AddRow(new string[] {
+                            "grant_type",
+                            "urn:ietf:params:oauth:grant-type:exchange-pre-authorized_code"});
+                table370.AddRow(new string[] {
+                            "client_id",
+                            "seventyTwoClient"});
+                table370.AddRow(new string[] {
+                            "client_secret",
+                            "password"});
+                table370.AddRow(new string[] {
+                            "subject_token",
+                            "$access_token$"});
+                table370.AddRow(new string[] {
+                            "subject_token_type",
+                            "urn:ietf:params:oauth:token-type:access_token"});
+                table370.AddRow(new string[] {
+                            "scope",
+                            "UniversityCredential"});
+#line 101
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table370, "When ");
+#line hidden
+#line 110
+ testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 111
+ testRunner.And("extract parameter \'$.pre-authorized_code\' from JSON body into \'preAuthorizedCode\'" +
+                        "", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 112
+ testRunner.And("extract the transaction code of the pre-authorized code \'$preAuthorizedCode$\' int" +
+                        "o \'txCode\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+                TechTalk.SpecFlow.Table table371 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table371.AddRow(new string[] {
+                            "grant_type",
+                            "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
+                table371.AddRow(new string[] {
+                            "client_id",
+                            "seventyThreeClient"});
+                table371.AddRow(new string[] {
+                            "client_secret",
+                            "password"});
+                table371.AddRow(new string[] {
+                            "pre-authorized_code",
+                            "$preAuthorizedCode$"});
+                table371.AddRow(new string[] {
+                            "tx_code",
+                            "invalid"});
+#line 114
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table371, "And ");
+#line hidden
+                TechTalk.SpecFlow.Table table372 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table372.AddRow(new string[] {
+                            "grant_type",
+                            "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
+                table372.AddRow(new string[] {
+                            "client_id",
+                            "seventyThreeClient"});
+                table372.AddRow(new string[] {
+                            "client_secret",
+                            "password"});
+                table372.AddRow(new string[] {
+                            "pre-authorized_code",
+                            "$preAuthorizedCode$"});
+                table372.AddRow(new string[] {
+                            "tx_code",
+                            "invalid"});
+#line 122
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table372, "And ");
+#line hidden
+                TechTalk.SpecFlow.Table table373 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table373.AddRow(new string[] {
+                            "grant_type",
+                            "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
+                table373.AddRow(new string[] {
+                            "client_id",
+                            "seventyThreeClient"});
+                table373.AddRow(new string[] {
+                            "client_secret",
+                            "password"});
+                table373.AddRow(new string[] {
+                            "pre-authorized_code",
+                            "$preAuthorizedCode$"});
+                table373.AddRow(new string[] {
+                            "tx_code",
+                            "invalid"});
+#line 130
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table373, "And ");
+#line hidden
+                TechTalk.SpecFlow.Table table374 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table374.AddRow(new string[] {
+                            "grant_type",
+                            "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
+                table374.AddRow(new string[] {
+                            "client_id",
+                            "seventyThreeClient"});
+                table374.AddRow(new string[] {
+                            "client_secret",
+                            "password"});
+                table374.AddRow(new string[] {
+                            "pre-authorized_code",
+                            "$preAuthorizedCode$"});
+                table374.AddRow(new string[] {
+                            "tx_code",
+                            "invalid"});
+#line 138
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table374, "And ");
+#line hidden
+                TechTalk.SpecFlow.Table table375 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table375.AddRow(new string[] {
+                            "grant_type",
+                            "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
+                table375.AddRow(new string[] {
+                            "client_id",
+                            "seventyThreeClient"});
+                table375.AddRow(new string[] {
+                            "client_secret",
+                            "password"});
+                table375.AddRow(new string[] {
+                            "pre-authorized_code",
+                            "$preAuthorizedCode$"});
+                table375.AddRow(new string[] {
+                            "tx_code",
+                            "invalid"});
+#line 146
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table375, "And ");
+#line hidden
+                TechTalk.SpecFlow.Table table376 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table376.AddRow(new string[] {
+                            "grant_type",
+                            "urn:ietf:params:oauth:grant-type:pre-authorized_code"});
+                table376.AddRow(new string[] {
+                            "client_id",
+                            "seventyThreeClient"});
+                table376.AddRow(new string[] {
+                            "client_secret",
+                            "password"});
+                table376.AddRow(new string[] {
+                            "pre-authorized_code",
+                            "$preAuthorizedCode$"});
+                table376.AddRow(new string[] {
+                            "tx_code",
+                            "$txCode$"});
+#line 154
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table376, "And ");
+#line hidden
+#line 162
+ testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 163
+ testRunner.Then("HTTP status code equals to \'400\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
+#line hidden
+#line 164
+ testRunner.And("JSON \'$.error\'=\'invalid_grant\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+#line 165
  testRunner.And("JSON \'$.error_description\'=\'either the pre-authorized code has expired or is inva" +
                         "lid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden

@@ -1,8 +1,10 @@
 ﻿// Copyright (c) SimpleIdServer. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SimpleIdServer.IdServer.Domains;
 using SimpleIdServer.IdServer.Exceptions;
+using SimpleIdServer.IdServer.Options;
 using SimpleIdServer.IdServer.Resources;
 using SimpleIdServer.IdServer.Stores;
 using System;
@@ -31,13 +33,22 @@ public class StandardClientHelper : IClientHelper
 {
     private readonly Helpers.IHttpClientFactory _httpClientFactory;
     private readonly IClientRepository _clientRepository;
+    private readonly bool _allowPrivateNetworkClientMetadataUri;
 
     public StandardClientHelper(
         Helpers.IHttpClientFactory httpClientFactory,
-        IClientRepository clientRepository)
+        IClientRepository clientRepository) : this(httpClientFactory, clientRepository, null)
+    {
+    }
+
+    public StandardClientHelper(
+        Helpers.IHttpClientFactory httpClientFactory,
+        IClientRepository clientRepository,
+        IOptions<IdServerHostOptions> options)
     {
         _httpClientFactory = httpClientFactory;
         _clientRepository = clientRepository;
+        _allowPrivateNetworkClientMetadataUri = options?.Value?.AllowPrivateNetworkClientMetadataUri ?? false;
     }
 
     protected IHttpClientFactory HttpClientFactory
@@ -133,24 +144,37 @@ public class StandardClientHelper : IClientHelper
         var clientMetadata = request.GetClientMetadata();
         var clientId = request.GetClientId();
         if (clientMetadata == null)
-        {
-            using (var httpClient = _httpClientFactory.GetHttpClient())
-            {
-                var requestMessage = new System.Net.Http.HttpRequestMessage
-                {
-                    Method = System.Net.Http.HttpMethod.Get,
-                    RequestUri = new Uri(clientMetadataUri)
-                };
-                var httpResponse = await httpClient.SendAsync(requestMessage, cancellationToken);
-                if (!httpResponse.IsSuccessStatusCode)
-                    throw new OAuthException(ErrorCodes.INVALID_CLIENT_METADATA_URI, Global.InvalidClientMetadataUri);
-                var json = await httpResponse.Content.ReadAsStringAsync(cancellationToken);
-                clientMetadata = JsonSerializer.Deserialize<Client>(json);
-            }
-        }
+            clientMetadata = await DownloadClientMetadata(clientMetadataUri, cancellationToken);
 
         clientMetadata.ClientId = clientId;
         clientMetadata.IsSelfIssueEnabled = true;
         return clientMetadata;
+    }
+
+    /// <summary>
+    /// The client_metadata_uri is chosen by an anonymous client : by default, it must be an HTTPS URL hosted on a public network.
+    /// </summary>
+    private async Task<Client> DownloadClientMetadata(string clientMetadataUri, CancellationToken cancellationToken)
+    {
+        if (!Uri.TryCreate(clientMetadataUri, UriKind.Absolute, out var uri)
+            || !(uri.Scheme == Uri.UriSchemeHttps || (_allowPrivateNetworkClientMetadataUri && uri.Scheme == Uri.UriSchemeHttp)))
+            throw new OAuthException(ErrorCodes.INVALID_CLIENT_METADATA_URI, Global.InvalidClientMetadataUri);
+        using (var httpClient = _allowPrivateNetworkClientMetadataUri ? _httpClientFactory.GetHttpClient() : PublicNetwork.CreateHttpClient())
+        {
+            try
+            {
+                var httpResponse = await httpClient.GetAsync(uri, cancellationToken);
+                if (!httpResponse.IsSuccessStatusCode)
+                    throw new OAuthException(ErrorCodes.INVALID_CLIENT_METADATA_URI, Global.InvalidClientMetadataUri);
+                var json = await httpResponse.Content.ReadAsStringAsync(cancellationToken);
+                var result = JsonSerializer.Deserialize<Client>(json);
+                if (result == null) throw new OAuthException(ErrorCodes.INVALID_CLIENT_METADATA_URI, Global.InvalidClientMetadataUri);
+                return result;
+            }
+            catch (Exception ex) when (ex is System.Net.Http.HttpRequestException || ex is JsonException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+            {
+                throw new OAuthException(ErrorCodes.INVALID_CLIENT_METADATA_URI, Global.InvalidClientMetadataUri);
+            }
+        }
     }
 }

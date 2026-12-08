@@ -3335,5 +3335,50 @@ namespace SimpleIdServer.IdServer.Resources {
                 return ResourceManager.GetString("InvalidOldPassword", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the identity token is not issued by the client.
+        /// </summary>
+        public static string IdTokenNotIssuedByClient {
+            get {
+                return ResourceManager.GetString("IdTokenNotIssuedByClient", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the identity token is expired.
+        /// </summary>
+        public static string IdTokenIsExpired {
+            get {
+                return ResourceManager.GetString("IdTokenIsExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to unauthorized to resources : {0}.
+        /// </summary>
+        public static string UnauthorizedResources {
+            get {
+                return ResourceManager.GetString("UnauthorizedResources", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to only an administrator of the master realm can share a client with other realms.
+        /// </summary>
+        public static string OnlyMasterRealmCanShareClient {
+            get {
+                return ResourceManager.GetString("OnlyMasterRealmCanShareClient", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to only an access token issued by the master realm can create a realm or remove an other realm.
+        /// </summary>
+        public static string OnlyMasterRealmCanManageRealms {
+            get {
+                return ResourceManager.GetString("OnlyMasterRealmCanManageRealms", resourceCulture);
+            }
+        }
     }
 }

@@ -12,6 +12,7 @@ Scenario: resource parameter can be overridden and scopes 'admin', 'calendar' ar
 	| redirect_uri  | http://localhost:8080        |
 	| nonce         | nonce                        |
 	| resource      | https://cal.example.com      |
+	| resource      | https://contacts.example.com |
 	
 	And extract parameter 'code' from redirect url
 	
@@ -46,6 +47,7 @@ Scenario: scope of a resource can be filtered
 	| redirect_uri  | http://localhost:8080        |
 	| nonce         | nonce                        |
 	| resource      | https://cal.example.com      |
+	| resource      | https://contacts.example.com |
 	
 	And extract parameter 'code' from redirect url
 	

@@ -16,7 +16,11 @@ public class RdfCanonize : ICanonize
     {
         if (string.IsNullOrWhiteSpace(input)) throw new ArgumentNullException(nameof(input));
         var document = JObject.Parse(input);
-        var rdf = (RDFDataset)JsonLdProcessor.ToRDF(document);
+        // Only the JSON-LD contexts present in the allow list are downloaded.
+        var rdf = (RDFDataset)JsonLdProcessor.ToRDF(document, new JsonLdOptions
+        {
+            documentLoader = new AllowListDocumentLoader()
+        });
         var serialized = RDFDatasetUtils.ToNQuads(rdf);
         return serialized;
     }

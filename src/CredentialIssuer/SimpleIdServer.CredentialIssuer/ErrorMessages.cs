@@ -20,6 +20,10 @@ namespace SimpleIdServer.IdServer.CredentialIssuer
         public const string INVALID_PROOF_FORMAT = "the proof format {0} is not supported";
         public const string INVALID_ACCESS_TOKEN_SCOPE = "access token has an invalid scope";
         public const string INVALID_PROOF_SIG = "the proof signature is not correct";
+        public const string INVALID_PROOF_AUDIENCE = "the proof audience must be equals to the credential issuer {0}";
+        public const string INVALID_PROOF_IAT = "the proof must contain a recent issuance time (iat)";
+        public const string MISSING_PROOF = "the proof of possession of the key material is required";
+        public const string UNAUTHORIZED_CREDENTIAL = "the access token is not authorized to issue the credential {0}";
         public const string INVALID_PROOF_JWT = "the proof is not a well formed JWT token";
         public const string INVALID_PROOF_JWT_TYP = "the proof typ must be equals to {0}";
         public const string INVALID_PROOF_JWT_ALG = "the proof alg cannot be equals to {0}";

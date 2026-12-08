@@ -1,6 +1,7 @@
 ﻿// Copyright (c) SimpleIdServer. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SimpleIdServer.FastFed.Stores;
 using System.Linq;
@@ -12,6 +13,8 @@ using System.Web;
 namespace SimpleIdServer.FastFed.IdentityProvider.Provisioning.Scim.UI;
 
 [Area(Constants.Areas.Scim)]
+// Only the administrator can update the SCIM provisioning configuration of an application provider (policy SimpleIdServer.FastFed.IdentityProvider.DefaultPolicyNames.IsAdminUser).
+[Authorize("IsAdminUser")]
 public class FastFedAppProviderController : Controller
 {
     private readonly IProviderFederationStore _providerFederationStore;

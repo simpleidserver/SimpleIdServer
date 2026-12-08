@@ -52,8 +52,9 @@ public class RealmEffects
             return;
         }
 
-        var url = await GetBaseUrl();
-        var httpClient = await _websiteHttpClientFactory.Build();
+        // A realm can be created only by the master realm.
+        var url = await GetBaseUrl(SimpleIdServer.IdServer.Constants.DefaultRealm);
+        var httpClient = await _websiteHttpClientFactory.Build(SimpleIdServer.IdServer.Constants.DefaultRealm);
         var req = new AddRealmRequest
         {
             Name = action.Name,

@@ -203,5 +203,14 @@ namespace SimpleIdServer.IdServer.VerifiablePresentation.Resources {
                 return ResourceManager.GetString("VpNotReceived", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the issuer {0} of the verifiable credential is not trusted.
+        /// </summary>
+        public static string VcIssuerNotTrusted {
+            get {
+                return ResourceManager.GetString("VcIssuerNotTrusted", resourceCulture);
+            }
+        }
     }
 }

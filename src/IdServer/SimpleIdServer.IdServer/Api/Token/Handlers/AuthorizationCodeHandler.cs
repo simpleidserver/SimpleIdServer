@@ -118,6 +118,16 @@ public class AuthorizationCodeHandler : BaseCredentialsHandler
                 var resources = GetResources(previousRequest, context);
                 var authDetails = previousRequest.GetAuthorizationDetailsFromAuthorizationRequest();
                 var extractionResult = await _audienceHelper.Extract(context.Realm ?? Constants.DefaultRealm, scopes, resources, new List<string>(), authDetails, cancellationToken);
+                // The token request cannot extend the grant authorized by the end-user.
+                var authorizedGrant = await _audienceHelper.Extract(context.Realm ?? Constants.DefaultRealm, previousRequest.GetScopesFromAuthorizationRequest(), previousRequest.GetResourcesFromAuthorizationRequest(), new List<string>(), previousRequest.GetAuthorizationDetailsFromAuthorizationRequest(), cancellationToken);
+                RestrictToAuthorizedGrant(scopes, resources, previousRequest, authorizedGrant, extractionResult);
+                if (_clientHelper.IsNonPreRegisteredRelyingParty(context.Client.ClientId))
+                {
+                    // The metadata of a non pre-registered relying party are chosen by the caller : only the openid scope can be granted.
+                    var unexpectedScopes = extractionResult.Scopes.Where(s => s != Config.DefaultScopes.OpenIdScope.Name);
+                    if (unexpectedScopes.Any()) throw new OAuthException(ErrorCodes.INVALID_SCOPE, Global.ScopeDifferentToOpenidCannotBeSelfIssued);
+                }
+                else CheckScopesAreAllowed(context.Client, extractionResult.Scopes);
                 scopeLst = extractionResult.Scopes;
                 var result = BuildResult(context, extractionResult.Scopes);
                 if(!context.Client.IsSelfIssueEnabled) await Authenticate(previousRequest, context, authCode, cancellationToken);
@@ -197,8 +207,12 @@ public class AuthorizationCodeHandler : BaseCredentialsHandler
         var clientId = context.Request.RequestData.GetClientId();
         if(_clientHelper.IsNonPreRegisteredRelyingParty(clientId))
         {
+            // A non pre-registered relying party has no credential : the code must be bound to the client with PKCE.
+            if (!string.Equals(authCode.OriginalRequest.GetClientId(), clientId, StringComparison.Ordinal))
+                throw new OAuthException(ErrorCodes.INVALID_GRANT, Global.AuthorizationCodeNotIssuedByClient);
             var client = await _clientHelper.ResolveSelfDeclaredClient(authCode.OriginalRequest, cancellationToken);
             context.SetClient(client);
+            await _pkceVerifier.Validate(context, client, context.GetIssuer(), cancellationToken);
             return;
         }
 

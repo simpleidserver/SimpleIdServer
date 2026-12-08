@@ -511,7 +511,7 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddLib(this IServiceCollection services)
     {
-        services.AddTransient<IHttpClientFactory, HttpClientFactory>();
+        services.AddTransient<IHttpClientFactory>(s => new HttpClientFactory(s.GetRequiredService<IOptions<IdServerHostOptions>>().Value.IgnoreCertificateError));
         services.AddScoped<IRealmStore, CookieRealmStore>();
         return services;
     }

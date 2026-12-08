@@ -11,7 +11,9 @@ using SimpleIdServer.IdServer.Stores;
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -45,6 +47,7 @@ public class ErrorMessagesController : BaseController
             using (var transaction = _transactionBuilder.Build())
             {
                 var messageBusError = await _messageBusErrorStore.Get(id, cancellationToken);
+                if (messageBusError != null && !BelongsToRealm(messageBusError, prefix)) messageBusError = null;
                 if (messageBusError == null) throw new OAuthException(HttpStatusCode.NotFound, ErrorCodes.NOT_FOUND, string.Format(Global.UnknownErrorMessage, id));
                 await Relaunch(messageBusError, cancellationToken);
                 _messageBusErrorStore.Delete(messageBusError);
@@ -74,7 +77,9 @@ public class ErrorMessagesController : BaseController
 
         using (var transaction = _transactionBuilder.Build())
         {
-            var errorMessages = await _messageBusErrorStore.GetAllByExternalId(new List<string> { request.ExternalId }, cancellationToken);
+            var errorMessages = (await _messageBusErrorStore.GetAllByExternalId(new List<string> { request.ExternalId }, cancellationToken))
+                .Where(m => BelongsToRealm(m, prefix))
+                .ToList();
             foreach (var errorMessage in errorMessages)
             {
                 await Relaunch(errorMessage, cancellationToken);
@@ -83,6 +88,24 @@ public class ErrorMessagesController : BaseController
 
             await transaction.Commit(cancellationToken);
             return new NoContentResult();
+        }
+    }
+
+    /// <summary>
+    /// The error messages are stored for all the realms : only the messages of the realm of the access token can be relaunched.
+    /// </summary>
+    private static bool BelongsToRealm(MessageBusErrorMessage errorMessage, string realm)
+    {
+        try
+        {
+            var content = JsonNode.Parse(errorMessage.Content) as JsonObject;
+            if (content == null) return false;
+            var node = content.FirstOrDefault(kvp => string.Equals(kvp.Key, "Realm", StringComparison.OrdinalIgnoreCase)).Value;
+            return node != null && node.GetValueKind() == JsonValueKind.String && node.GetValue<string>() == realm;
+        }
+        catch (JsonException)
+        {
+            return false;
         }
     }
 

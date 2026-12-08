@@ -38,6 +38,10 @@ namespace SimpleIdServer.IdServer.Auth
         private const string HeaderValueNoCacheNoStore = "no-cache,no-store";
         private const string HeaderValueEpocDate = "Thu, 01 Jan 1970 00:00:00 GMT";
         private const string SessionIdClaim = "Microsoft.AspNetCore.Authentication.Cookies-SessionId";
+        /// <summary>
+        /// Name of the authentication property which contains the realm where the ticket has been issued.
+        /// </summary>
+        public const string RealmTicketItemKey = ".sid.realm";
 
         private bool _shouldRefresh;
         private bool _signInCalled;
@@ -211,6 +215,13 @@ namespace SimpleIdServer.IdServer.Auth
                 return AuthenticateResults.ExpiredTicket;
             }
 
+            // The ticket is bound to the realm where the user has been authenticated : a cookie copied from another realm is rejected.
+            var currentRealm = _realmStore.Realm ?? string.Empty;
+            if (!ticket.Properties.Items.TryGetValue(RealmTicketItemKey, out var ticketRealm) || (ticketRealm ?? string.Empty) != currentRealm)
+            {
+                return AuthenticateResult.Fail("The authentication cookie has not been issued for this realm");
+            }
+
             var sessionId = ticket.Principal.Claims.SingleOrDefault(c => c.Type == JwtRegisteredClaimNames.Sid)?.Value;
             var nameIdentifier = ticket.Principal.Claims.SingleOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
             string sessionCookieName = null;
@@ -380,6 +391,9 @@ namespace SimpleIdServer.IdServer.Auth
             {
                 signInContext.Properties.ExpiresUtc = issuedUtc.Add(Options.ExpireTimeSpan);
             }
+
+            // The cookie can be used only in the realm where the user is authenticated.
+            signInContext.Properties.Items[RealmTicketItemKey] = _realmStore.Realm ?? string.Empty;
 
             await Events.SigningIn(signInContext);
 

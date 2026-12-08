@@ -63,6 +63,20 @@ public class AuthorizationCallbackRequestValidator : IAuthorizationCallbackReque
         if (!isValid)
             throw new OAuthException(ErrorCodes.INVALID_REQUEST, Global.BadIdToken);
 
+        // The identity token must be issued by the Decentralized Identifier of the client, otherwise any DID could complete the authorization of any client.
+        var clientId = authorizationRequestCallback.GetClientId();
+        if (!string.IsNullOrWhiteSpace(clientId) && clientId.StartsWith($"{SimpleIdServer.Did.Constants.Scheme}:"))
+        {
+            var kid = jsonWebToken.Kid ?? string.Empty;
+            var kidDid = kid.Split('#')[0];
+            var isIssuedByClient = kidDid == clientId && (jsonWebToken.Issuer == clientId || jsonWebToken.Subject == clientId);
+            if (!isIssuedByClient)
+                throw new OAuthException(ErrorCodes.INVALID_REQUEST, Global.IdTokenNotIssuedByClient);
+        }
+
+        if (jsonWebToken.TryGetPayloadValue<long>(JwtRegisteredClaimNames.Exp, out _) && jsonWebToken.ValidTo < DateTime.UtcNow)
+            throw new OAuthException(ErrorCodes.INVALID_REQUEST, Global.IdTokenIsExpired);
+
         return authorizationRequestCallback;
     }
 }

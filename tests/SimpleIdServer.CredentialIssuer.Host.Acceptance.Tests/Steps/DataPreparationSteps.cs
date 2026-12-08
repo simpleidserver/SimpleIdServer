@@ -1,5 +1,6 @@
 ﻿// Copyright (c) SimpleIdServer. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
+using System;
 using SimpleIdServer.Did.Crypto;
 using SimpleIdServer.Did.Jwt;
 using SimpleIdServer.Did.Key;
@@ -38,6 +39,10 @@ public class DataPreparationSteps
             else if (key == "kid") kid = value;
             else claims.Add(row["Key"], row["Value"]);
         }
+
+        // The proof is bound to the credential issuer and must be recent.
+        if (!claims.ContainsKey("aud")) claims.Add("aud", "http://localhost");
+        if (!claims.ContainsKey("iat")) claims.Add("iat", DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 
         var jwtProof = securedVc.Secure(claims, ed25519, tokenType, kid);
         _scenarioContext.Set(jwtProof, "jwtProof");

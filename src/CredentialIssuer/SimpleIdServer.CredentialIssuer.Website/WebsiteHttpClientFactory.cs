@@ -23,13 +23,16 @@ public class WebsiteHttpClientFactory : IWebsiteHttpClientFactory
     public WebsiteHttpClientFactory(DefaultSecurityOptions securityOptions)
     {
         _securityOptions = securityOptions;
-        var handler = new HttpClientHandler
+        var handler = new HttpClientHandler();
+        if (securityOptions.IgnoreCertificateError)
         {
-            ServerCertificateCustomValidationCallback = (httpRequestMessage, cert, cetChain, policyErrors) =>
+            // WARNING : use only for development purposes.
+            handler.ServerCertificateCustomValidationCallback = (httpRequestMessage, cert, cetChain, policyErrors) =>
             {
                 return true;
-            }
-        };
+            };
+        }
+
         _httpClient = new HttpClient(handler);
         _jsonWebTokenHandler = new JsonWebTokenHandler();
     }

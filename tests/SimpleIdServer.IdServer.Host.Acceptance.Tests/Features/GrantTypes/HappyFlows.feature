@@ -420,6 +420,7 @@ Scenario: Use 'urn:ietf:params:oauth:grant-type:pre-authorized_code' grant type 
 	
 	And extract JSON from body
 	And extract parameter '$.pre-authorized_code' from JSON body into 'preAuthorizedCode'
+	And extract the transaction code of the pre-authorized code '$preAuthorizedCode$' into 'txCode'
 
 	And execute HTTP POST request 'https://localhost:8080/token'
 	| Key                     | Value                                                    |
@@ -427,6 +428,7 @@ Scenario: Use 'urn:ietf:params:oauth:grant-type:pre-authorized_code' grant type 
 	| client_id               | seventyThreeClient                                       |
 	| client_secret           | password                                                 |
 	| pre-authorized_code     | $preAuthorizedCode$                                      |
+	| tx_code                 | $txCode$                                                 |
 	
 	And extract JSON from body
 	And extract parameter 'access_token' from JSON body

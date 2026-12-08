@@ -1209,4 +1209,19 @@
   <data name="InvalidOldPassword" xml:space="preserve">
     <value>the old password is invalid</value>
   </data>
+  <data name="IdTokenNotIssuedByClient" xml:space="preserve">
+    <value>the identity token is not issued by the client</value>
+  </data>
+  <data name="IdTokenIsExpired" xml:space="preserve">
+    <value>the identity token is expired</value>
+  </data>
+  <data name="UnauthorizedResources" xml:space="preserve">
+    <value>unauthorized to resources : {0}</value>
+  </data>
+  <data name="OnlyMasterRealmCanShareClient" xml:space="preserve">
+    <value>only an administrator of the master realm can share a client with other realms</value>
+  </data>
+  <data name="OnlyMasterRealmCanManageRealms" xml:space="preserve">
+    <value>only an access token issued by the master realm can create a realm or remove an other realm</value>
+  </data>
 </root>

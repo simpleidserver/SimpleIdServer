@@ -49,6 +49,16 @@ public class IdServerHostOptions
     /// </summary>
     public bool MtlsEnabled { get; internal set; } = false;
     /// <summary>
+    /// When true, the certificates of the servers called by the identity server are not validated.
+    /// WARNING : use only for development purposes, it allows man-in-the-middle attacks.
+    /// </summary>
+    public bool IgnoreCertificateError { get; set; } = false;
+    /// <summary>
+    /// When true, the client_metadata_uri of a non pre-registered relying party can target a private network (localhost, 10.0.0.0/8 etc.) and use http.
+    /// WARNING : use only for development purposes, the URL is chosen by an anonymous client (server-side request forgery).
+    /// </summary>
+    public bool AllowPrivateNetworkClientMetadataUri { get; set; } = false;
+    /// <summary>
     /// Enable or disable Back Channel Authentication.
     /// </summary>
     public bool BCEnabled { get; set; }

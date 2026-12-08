@@ -93,7 +93,10 @@ public class IdServerBuilder
     /// </summary>
     public IdServerBuilder IgnoreCertificateError()
     {
-        ServicePointManager.ServerCertificateValidationCallback += (o, c, ch, er) => true;
+        Services.Configure<IdServerHostOptions>(o =>
+        {
+            o.IgnoreCertificateError = true;
+        });
         return this;
     }
 

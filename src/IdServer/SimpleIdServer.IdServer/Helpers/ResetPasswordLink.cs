@@ -10,6 +10,7 @@ public class ResetPasswordLink
     {
         OTPCode = otpCode;
         Login = login;
+        Realm = realm;
     }
 
     public string OTPCode { get; set; }

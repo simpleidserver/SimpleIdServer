@@ -102,39 +102,39 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table458 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table475 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table458.AddRow(new string[] {
+                table475.AddRow(new string[] {
                             "htm",
                             "POST"});
-                table458.AddRow(new string[] {
+                table475.AddRow(new string[] {
                             "htu",
                             "https://localhost:8080/token"});
 #line 5
  testRunner.When("build RSA DPoP proof with public key of the client \'sevenClient\', certificate of " +
-                        "the attacker and algorithm \'RS384\'", ((string)(null)), table458, "When ");
+                        "the attacker and algorithm \'RS384\'", ((string)(null)), table475, "When ");
 #line hidden
-                TechTalk.SpecFlow.Table table459 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table476 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table459.AddRow(new string[] {
+                table476.AddRow(new string[] {
                             "grant_type",
                             "client_credentials"});
-                table459.AddRow(new string[] {
+                table476.AddRow(new string[] {
                             "scope",
                             "firstScope"});
-                table459.AddRow(new string[] {
+                table476.AddRow(new string[] {
                             "client_id",
                             "sixtyThreeClient"});
-                table459.AddRow(new string[] {
+                table476.AddRow(new string[] {
                             "client_secret",
                             "password"});
-                table459.AddRow(new string[] {
+                table476.AddRow(new string[] {
                             "DPoP",
                             "$DPOP$"});
 #line 10
- testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table459, "And ");
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table476, "And ");
 #line hidden
 #line 18
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -152,26 +152,26 @@ this.ScenarioInitialize(scenarioInfo);
  testRunner.When("attacker builds client assertion for the client \'sevenClient\' with algorithm \'RS3" +
                         "84\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-                TechTalk.SpecFlow.Table table460 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table477 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table460.AddRow(new string[] {
+                table477.AddRow(new string[] {
                             "grant_type",
                             "client_credentials"});
-                table460.AddRow(new string[] {
+                table477.AddRow(new string[] {
                             "scope",
                             "secondScope"});
-                table460.AddRow(new string[] {
+                table477.AddRow(new string[] {
                             "client_id",
                             "sevenClient"});
-                table460.AddRow(new string[] {
+                table477.AddRow(new string[] {
                             "client_assertion_type",
                             "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"});
-                table460.AddRow(new string[] {
+                table477.AddRow(new string[] {
                             "client_assertion",
                             "$clientAssertion$"});
 #line 25
- testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table460, "And ");
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table477, "And ");
 #line hidden
 #line 33
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -185,26 +185,26 @@ this.ScenarioInitialize(scenarioInfo);
 #line 37
  testRunner.When("client \'sevenClient\' builds client assertion with algorithm \'RS384\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "When ");
 #line hidden
-                TechTalk.SpecFlow.Table table461 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table478 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table461.AddRow(new string[] {
+                table478.AddRow(new string[] {
                             "grant_type",
                             "client_credentials"});
-                table461.AddRow(new string[] {
+                table478.AddRow(new string[] {
                             "scope",
                             "secondScope"});
-                table461.AddRow(new string[] {
+                table478.AddRow(new string[] {
                             "client_id",
                             "sevenClient"});
-                table461.AddRow(new string[] {
+                table478.AddRow(new string[] {
                             "client_assertion_type",
                             "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"});
-                table461.AddRow(new string[] {
+                table478.AddRow(new string[] {
                             "client_assertion",
                             "$clientAssertion$"});
 #line 39
- testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table461, "And ");
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table478, "And ");
 #line hidden
 #line 47
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -240,38 +240,38 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table462 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table479 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table462.AddRow(new string[] {
+                table479.AddRow(new string[] {
                             "htm",
                             "POST"});
-                table462.AddRow(new string[] {
+                table479.AddRow(new string[] {
                             "htu",
                             "https://localhost:8080/token"});
 #line 52
- testRunner.When("build RSA DPoP proof with key of the victim and algorithm \'RS256\'", ((string)(null)), table462, "When ");
+ testRunner.When("build RSA DPoP proof with key of the victim and algorithm \'RS256\'", ((string)(null)), table479, "When ");
 #line hidden
-                TechTalk.SpecFlow.Table table463 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table480 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table463.AddRow(new string[] {
+                table480.AddRow(new string[] {
                             "grant_type",
                             "client_credentials"});
-                table463.AddRow(new string[] {
+                table480.AddRow(new string[] {
                             "scope",
                             "firstScope"});
-                table463.AddRow(new string[] {
+                table480.AddRow(new string[] {
                             "client_id",
                             "sixtyThreeClient"});
-                table463.AddRow(new string[] {
+                table480.AddRow(new string[] {
                             "client_secret",
                             "password"});
-                table463.AddRow(new string[] {
+                table480.AddRow(new string[] {
                             "DPoP",
                             "$DPOP$"});
 #line 57
- testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table463, "And ");
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table480, "And ");
 #line hidden
 #line 65
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -279,39 +279,39 @@ this.ScenarioInitialize(scenarioInfo);
 #line 66
  testRunner.And("extract parameter \'$.refresh_token\' from JSON body into \'refreshToken\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table464 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table481 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table464.AddRow(new string[] {
+                table481.AddRow(new string[] {
                             "htm",
                             "POST"});
-                table464.AddRow(new string[] {
+                table481.AddRow(new string[] {
                             "htu",
                             "https://localhost:8080/token"});
 #line 68
  testRunner.And("build RSA DPoP proof with public key of the victim, certificate of the attacker a" +
-                        "nd algorithm \'RS512\'", ((string)(null)), table464, "And ");
+                        "nd algorithm \'RS512\'", ((string)(null)), table481, "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table465 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table482 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table465.AddRow(new string[] {
+                table482.AddRow(new string[] {
                             "grant_type",
                             "refresh_token"});
-                table465.AddRow(new string[] {
+                table482.AddRow(new string[] {
                             "refresh_token",
                             "$refreshToken$"});
-                table465.AddRow(new string[] {
+                table482.AddRow(new string[] {
                             "client_id",
                             "sixtyThreeClient"});
-                table465.AddRow(new string[] {
+                table482.AddRow(new string[] {
                             "client_secret",
                             "password"});
-                table465.AddRow(new string[] {
+                table482.AddRow(new string[] {
                             "DPoP",
                             "$DPOP$"});
 #line 73
- testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table465, "And ");
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table482, "And ");
 #line hidden
 #line 81
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -325,38 +325,38 @@ this.ScenarioInitialize(scenarioInfo);
 #line 84
  testRunner.And("JSON \'$.error_description\'=\'the DPoP signature is not valid\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table466 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table483 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table466.AddRow(new string[] {
+                table483.AddRow(new string[] {
                             "htm",
                             "POST"});
-                table466.AddRow(new string[] {
+                table483.AddRow(new string[] {
                             "htu",
                             "https://localhost:8080/token"});
 #line 86
- testRunner.When("build RSA DPoP proof with key of the victim and algorithm \'RS512\'", ((string)(null)), table466, "When ");
+ testRunner.When("build RSA DPoP proof with key of the victim and algorithm \'RS512\'", ((string)(null)), table483, "When ");
 #line hidden
-                TechTalk.SpecFlow.Table table467 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table484 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table467.AddRow(new string[] {
+                table484.AddRow(new string[] {
                             "grant_type",
                             "refresh_token"});
-                table467.AddRow(new string[] {
+                table484.AddRow(new string[] {
                             "refresh_token",
                             "$refreshToken$"});
-                table467.AddRow(new string[] {
+                table484.AddRow(new string[] {
                             "client_id",
                             "sixtyThreeClient"});
-                table467.AddRow(new string[] {
+                table484.AddRow(new string[] {
                             "client_secret",
                             "password"});
-                table467.AddRow(new string[] {
+                table484.AddRow(new string[] {
                             "DPoP",
                             "$DPOP$"});
 #line 91
- testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table467, "And ");
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table484, "And ");
 #line hidden
 #line 99
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

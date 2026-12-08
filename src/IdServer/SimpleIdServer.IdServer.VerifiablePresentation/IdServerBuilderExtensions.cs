@@ -1,6 +1,7 @@
 ﻿// Copyright (c) SimpleIdServer. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
+using System;
 using DataSeeder;
 using FormBuilder;
 using SimpleIdServer.IdServer;
@@ -17,8 +18,9 @@ namespace Microsoft.Extensions.DependencyInjection
         /// </summary>
         /// <param name="idServerBuilder"></param>
         /// <returns></returns>
-        public static IdServerBuilder AddVpAuthentication(this IdServerBuilder idServerBuilder)
+        public static IdServerBuilder AddVpAuthentication(this IdServerBuilder idServerBuilder, Action<VerifiablePresentationOptions> callback = null)
         {
+            if (callback != null) idServerBuilder.Services.Configure(callback);
             idServerBuilder.Services.AddTransient<IAuthenticationMethodService, VpAuthenticationMethodService>();
             idServerBuilder.Services.AddDid();
             idServerBuilder.Services.AddTransient<IWorkflowLayoutService, VpRegisterWorkflowLayout>();

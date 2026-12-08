@@ -99,63 +99,63 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table173 = new TechTalk.SpecFlow.Table(new string[] {
-                            "Key",
-                            "Value"});
-                table173.AddRow(new string[] {
-                            "client_id",
-                            "http://attacker.com"});
-                table173.AddRow(new string[] {
-                            "scope",
-                            "openid users"});
-#line 5
- testRunner.Given("attacker publishes the entity configuration of \'http://ta.com\' on \'http://attacke" +
-                        "r.com\'", ((string)(null)), table173, "Given ");
-#line hidden
-                TechTalk.SpecFlow.Table table174 = new TechTalk.SpecFlow.Table(new string[] {
-                            "Key",
-                            "Value"});
-                table174.AddRow(new string[] {
-                            "client_id",
-                            "http://attacker.com"});
-                table174.AddRow(new string[] {
-                            "response_type",
-                            "code"});
-                table174.AddRow(new string[] {
-                            "scope",
-                            "openid"});
-                table174.AddRow(new string[] {
-                            "state",
-                            "state"});
-                table174.AddRow(new string[] {
-                            "redirect_uri",
-                            "https://relyingparty.com/callback"});
-#line 10
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table174, "When ");
-#line hidden
-#line 18
- testRunner.And("attacker builds client assertion for \'http://attacker.com\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
-#line hidden
                 TechTalk.SpecFlow.Table table175 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
                 table175.AddRow(new string[] {
-                            "grant_type",
-                            "client_credentials"});
-                table175.AddRow(new string[] {
-                            "scope",
-                            "users"});
-                table175.AddRow(new string[] {
                             "client_id",
                             "http://attacker.com"});
                 table175.AddRow(new string[] {
+                            "scope",
+                            "openid users"});
+#line 5
+ testRunner.Given("attacker publishes the entity configuration of \'http://ta.com\' on \'http://attacke" +
+                        "r.com\'", ((string)(null)), table175, "Given ");
+#line hidden
+                TechTalk.SpecFlow.Table table176 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table176.AddRow(new string[] {
+                            "client_id",
+                            "http://attacker.com"});
+                table176.AddRow(new string[] {
+                            "response_type",
+                            "code"});
+                table176.AddRow(new string[] {
+                            "scope",
+                            "openid"});
+                table176.AddRow(new string[] {
+                            "state",
+                            "state"});
+                table176.AddRow(new string[] {
+                            "redirect_uri",
+                            "https://relyingparty.com/callback"});
+#line 10
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table176, "When ");
+#line hidden
+#line 18
+ testRunner.And("attacker builds client assertion for \'http://attacker.com\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
+#line hidden
+                TechTalk.SpecFlow.Table table177 = new TechTalk.SpecFlow.Table(new string[] {
+                            "Key",
+                            "Value"});
+                table177.AddRow(new string[] {
+                            "grant_type",
+                            "client_credentials"});
+                table177.AddRow(new string[] {
+                            "scope",
+                            "users"});
+                table177.AddRow(new string[] {
+                            "client_id",
+                            "http://attacker.com"});
+                table177.AddRow(new string[] {
                             "client_assertion_type",
                             "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"});
-                table175.AddRow(new string[] {
+                table177.AddRow(new string[] {
                             "client_assertion",
                             "$clientAssertion$"});
 #line 20
- testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table175, "And ");
+ testRunner.And("execute HTTP POST request \'https://localhost:8080/token\'", ((string)(null)), table177, "And ");
 #line hidden
 #line 28
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -188,36 +188,36 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table176 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table178 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table176.AddRow(new string[] {
+                table178.AddRow(new string[] {
                             "client_id",
                             "http://attacker2.com"});
 #line 33
  testRunner.Given("attacker publishes the entity configuration of \'http://ta.com\' on \'http://attacke" +
-                        "r2.com\'", ((string)(null)), table176, "Given ");
+                        "r2.com\'", ((string)(null)), table178, "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table177 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table179 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table177.AddRow(new string[] {
+                table179.AddRow(new string[] {
                             "client_id",
                             "http://attacker2.com"});
-                table177.AddRow(new string[] {
+                table179.AddRow(new string[] {
                             "response_type",
                             "code"});
-                table177.AddRow(new string[] {
+                table179.AddRow(new string[] {
                             "scope",
                             "openid"});
-                table177.AddRow(new string[] {
+                table179.AddRow(new string[] {
                             "state",
                             "state"});
-                table177.AddRow(new string[] {
+                table179.AddRow(new string[] {
                             "redirect_uri",
                             "https://relyingparty.com/callback"});
 #line 37
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table177, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table179, "When ");
 #line hidden
 #line 45
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -254,14 +254,14 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table178 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table180 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table178.AddRow(new string[] {
+                table180.AddRow(new string[] {
                             "client_id",
                             "http://attacker.com"});
 #line 51
- testRunner.Given("attacker builds the entity statement of \'http://ta.com\'", ((string)(null)), table178, "Given ");
+ testRunner.Given("attacker builds the entity statement of \'http://ta.com\'", ((string)(null)), table180, "Given ");
 #line hidden
 #line 55
  testRunner.When("execute HTTP POST request \'https://localhost:8080/federation_registration\', conte" +
@@ -305,15 +305,15 @@ this.ScenarioInitialize(scenarioInfo);
  testRunner.Given("attacker publishes the federation authority \'http://ta.com\' on \'http://authority." +
                         "com\', which trusts \'http://attacker.com\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table179 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table181 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table179.AddRow(new string[] {
+                table181.AddRow(new string[] {
                             "client_id",
                             "http://attacker.com"});
 #line 64
  testRunner.And("attacker builds the entity statement of \'http://attacker.com\', with authority \'ht" +
-                        "tp://authority.com\'", ((string)(null)), table179, "And ");
+                        "tp://authority.com\'", ((string)(null)), table181, "And ");
 #line hidden
 #line 68
  testRunner.When("execute HTTP POST request \'https://localhost:8080/federation_registration\', conte" +
@@ -358,15 +358,15 @@ this.ScenarioInitialize(scenarioInfo);
  testRunner.Given("attacker publishes the federation authority \'http://authority.com\' on \'http://aut" +
                         "hority.com\', which trusts \'http://attacker.com\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table180 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table182 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table180.AddRow(new string[] {
+                table182.AddRow(new string[] {
                             "client_id",
                             "http://attacker.com"});
 #line 77
  testRunner.And("attacker builds the entity statement of \'http://attacker.com\', with authority \'ht" +
-                        "tp://authority.com\'", ((string)(null)), table180, "And ");
+                        "tp://authority.com\'", ((string)(null)), table182, "And ");
 #line hidden
 #line 81
  testRunner.When("execute HTTP POST request \'https://localhost:8080/federation_registration\', conte" +
@@ -406,15 +406,15 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table181 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table183 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table181.AddRow(new string[] {
+                table183.AddRow(new string[] {
                             "client_id",
                             "http://rp.com"});
 #line 89
  testRunner.Given("attacker builds the entity statement of \'http://rp.com\', with authority \'http://t" +
-                        "a.com\'", ((string)(null)), table181, "Given ");
+                        "a.com\'", ((string)(null)), table183, "Given ");
 #line hidden
 #line 93
  testRunner.When("execute HTTP POST request \'https://localhost:8080/federation_registration\', conte" +
@@ -454,14 +454,14 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table182 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table184 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table182.AddRow(new string[] {
+                table184.AddRow(new string[] {
                             "client_id",
                             "thirdClient"});
 #line 101
- testRunner.Given("trusted Relying Party \'http://rp2.com\' builds its entity statement", ((string)(null)), table182, "Given ");
+ testRunner.Given("trusted Relying Party \'http://rp2.com\' builds its entity statement", ((string)(null)), table184, "Given ");
 #line hidden
 #line 105
  testRunner.When("execute HTTP POST request \'https://localhost:8080/federation_registration\', conte" +
@@ -501,14 +501,14 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table183 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table185 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table183.AddRow(new string[] {
+                table185.AddRow(new string[] {
                             "client_id",
                             "http://rp4.com"});
 #line 113
- testRunner.Given("trusted Relying Party \'http://rp4.com\' builds its entity statement", ((string)(null)), table183, "Given ");
+ testRunner.Given("trusted Relying Party \'http://rp4.com\' builds its entity statement", ((string)(null)), table185, "Given ");
 #line hidden
 #line 117
  testRunner.When("execute HTTP POST request \'https://localhost:8080/federation_registration\', conte" +
@@ -549,26 +549,26 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table184 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table186 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table184.AddRow(new string[] {
+                table186.AddRow(new string[] {
                             "scope",
                             "openid profile offline_access users"});
-                table184.AddRow(new string[] {
+                table186.AddRow(new string[] {
                             "is_public",
                             "true"});
-                table184.AddRow(new string[] {
+                table186.AddRow(new string[] {
                             "is_token_exchange_enabled",
                             "true"});
-                table184.AddRow(new string[] {
+                table186.AddRow(new string[] {
                             "is_self_issue_enabled",
                             "true"});
-                table184.AddRow(new string[] {
+                table186.AddRow(new string[] {
                             "registration_access_token",
                             "token"});
 #line 125
- testRunner.Given("trusted Relying Party \'http://rp3.com\' builds its entity statement", ((string)(null)), table184, "Given ");
+ testRunner.Given("trusted Relying Party \'http://rp3.com\' builds its entity statement", ((string)(null)), table186, "Given ");
 #line hidden
 #line 133
  testRunner.When("execute HTTP POST request \'https://localhost:8080/federation_registration\', conte" +

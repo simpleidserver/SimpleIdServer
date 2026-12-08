@@ -137,11 +137,15 @@ namespace SimpleIdServer.IdServer.Fido.Apis
             if (string.IsNullOrWhiteSpace(session)) return BuildError(System.Net.HttpStatusCode.BadRequest, RegisterFormErrorMessages.SessionCannotBeExtracted, Resources.Global.SessionCannotBeExtracted);
             var sessionRecord = System.Text.Json.JsonSerializer.Deserialize<RegistrationSessionRecord>(session);
             var fidoOptions = GetOptions(sessionRecord.CredentialType);
-            var login = request.Login;
+            // The credential is registered for the login of the registration session, never for a login chosen at the end of the registration.
+            var login = sessionRecord.Login;
             var registrationProgress = await GetRegistrationProgress(sessionRecord);
             if (registrationProgress == null) return BuildError(System.Net.HttpStatusCode.Unauthorized, RegisterFormErrorMessages.NotAllowedToRegister, Resources.Global.NotAllowedToRegister);
-            if (string.IsNullOrWhiteSpace(request.Login)) return BuildError(System.Net.HttpStatusCode.BadRequest, RegisterFormErrorMessages.MissingLoginParameter, string.Format(IdServer.Resources.Global.MissingParameter, EndU2FRegisterRequestNames.Login));
+            if (string.IsNullOrWhiteSpace(request.Login) || string.IsNullOrWhiteSpace(login)) return BuildError(System.Net.HttpStatusCode.BadRequest, RegisterFormErrorMessages.MissingLoginParameter, string.Format(IdServer.Resources.Global.MissingParameter, EndU2FRegisterRequestNames.Login));
             var user = await _authenticationHelper.GetUserByLogin(login, prefix, cancellationToken);
+            // A credential can be added to an existing user only when this user has started the registration.
+            if (user != null && user.Id != sessionRecord.UserId)
+                return BuildError(System.Net.HttpStatusCode.BadRequest, RegisterFormErrorMessages.UserWithSameLoginAlreadyExists, string.Format(Global.UserAlreadyExists, login));
             bool isNewUser = false;
             if (user == null)
             {
@@ -284,7 +288,10 @@ namespace SimpleIdServer.IdServer.Fido.Apis
                 Extensions = exts
             });
             var sessionId = Guid.NewGuid().ToString();
-            var sessionRecord = new RegistrationSessionRecord(options, request.Login, request.CredentialType, cookieValue);
+            var sessionRecord = new RegistrationSessionRecord(options, login, request.CredentialType, cookieValue)
+            {
+                UserId = user?.Id
+            };
             await _distributedCache.SetStringAsync(sessionId, System.Text.Json.JsonSerializer.Serialize(sessionRecord), new DistributedCacheEntryOptions
             {
                 SlidingExpiration = TimeSpan.FromSeconds(fidoOptions.U2FExpirationTimeInSeconds)
@@ -332,6 +339,10 @@ namespace SimpleIdServer.IdServer.Fido.Apis
             public string SerializedOptions { get; private set; }
             public bool IsValidated { get; set; } = false;
             public string Login { get; set; } = null!;
+            /// <summary>
+            /// Identifier of the authenticated user who has started the registration, null when a new user is registered.
+            /// </summary>
+            public string UserId { get; set; }
             public string CredentialType { get; set; }
             public string RegistrationCookieKey { get; set; }
 

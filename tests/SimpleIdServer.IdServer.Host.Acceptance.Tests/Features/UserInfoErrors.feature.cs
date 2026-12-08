@@ -98,11 +98,11 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table630 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table647 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
 #line 5
- testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table630, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table647, "When ");
 #line hidden
 #line 8
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -135,11 +135,11 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table631 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table648 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
 #line 14
- testRunner.When("execute HTTP POST request \'http://localhost/userinfo\'", ((string)(null)), table631, "When ");
+ testRunner.When("execute HTTP POST request \'http://localhost/userinfo\'", ((string)(null)), table648, "When ");
 #line hidden
 #line 17
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -172,11 +172,11 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table632 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table649 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
 #line 23
- testRunner.When("execute HTTP POST JSON request \'http://localhost/userinfo\'", ((string)(null)), table632, "When ");
+ testRunner.When("execute HTTP POST JSON request \'http://localhost/userinfo\'", ((string)(null)), table649, "When ");
 #line hidden
 #line 26
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -209,14 +209,14 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table633 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table650 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table633.AddRow(new string[] {
+                table650.AddRow(new string[] {
                             "Authorization",
                             "Bearer rnd rnd"});
 #line 32
- testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table633, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table650, "When ");
 #line hidden
 #line 36
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -249,14 +249,14 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table634 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table651 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table634.AddRow(new string[] {
+                table651.AddRow(new string[] {
                             "Authorization",
                             "Bearer rnd"});
 #line 42
- testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table634, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table651, "When ");
 #line hidden
 #line 46
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -290,26 +290,26 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table635 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table652 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table635.AddRow(new string[] {
+                table652.AddRow(new string[] {
                             "sub",
                             "unknown"});
-                table635.AddRow(new string[] {
+                table652.AddRow(new string[] {
                             "iss",
                             "http://localhost"});
 #line 52
- testRunner.Given("build access_token and sign with the key \'keyid\'", ((string)(null)), table635, "Given ");
+ testRunner.Given("build access_token and sign with the key \'keyid\'", ((string)(null)), table652, "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table636 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table653 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table636.AddRow(new string[] {
+                table653.AddRow(new string[] {
                             "Authorization",
                             "Bearer $access_token$"});
 #line 57
- testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table636, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table653, "When ");
 #line hidden
 #line 61
  testRunner.Then("HTTP status code equals to \'401\'", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Then ");
@@ -336,29 +336,29 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table637 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table654 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table637.AddRow(new string[] {
+                table654.AddRow(new string[] {
                             "sub",
                             "user"});
-                table637.AddRow(new string[] {
+                table654.AddRow(new string[] {
                             "client_id",
                             "invalid"});
-                table637.AddRow(new string[] {
+                table654.AddRow(new string[] {
                             "iss",
                             "http://localhost"});
 #line 64
- testRunner.Given("build access_token and sign with the key \'keyid\'", ((string)(null)), table637, "Given ");
+ testRunner.Given("build access_token and sign with the key \'keyid\'", ((string)(null)), table654, "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table638 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table655 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table638.AddRow(new string[] {
+                table655.AddRow(new string[] {
                             "Authorization",
                             "Bearer $access_token$"});
 #line 70
- testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table638, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table655, "When ");
 #line hidden
 #line 74
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -391,32 +391,32 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table639 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table656 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table639.AddRow(new string[] {
+                table656.AddRow(new string[] {
                             "sub",
                             "user"});
-                table639.AddRow(new string[] {
+                table656.AddRow(new string[] {
                             "client_id",
                             "thirdClient"});
-                table639.AddRow(new string[] {
+                table656.AddRow(new string[] {
                             "scope",
                             "profile"});
-                table639.AddRow(new string[] {
+                table656.AddRow(new string[] {
                             "iss",
                             "http://localhost"});
 #line 80
- testRunner.Given("build access_token and sign with the key \'keyid\'", ((string)(null)), table639, "Given ");
+ testRunner.Given("build access_token and sign with the key \'keyid\'", ((string)(null)), table656, "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table640 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table657 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table640.AddRow(new string[] {
+                table657.AddRow(new string[] {
                             "Authorization",
                             "Bearer $access_token$"});
 #line 87
- testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table640, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table657, "When ");
 #line hidden
 #line 91
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -452,59 +452,59 @@ this.ScenarioInitialize(scenarioInfo);
 #line 97
  testRunner.Given("authenticate a user", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "Given ");
 #line hidden
-                TechTalk.SpecFlow.Table table641 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table658 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table641.AddRow(new string[] {
+                table658.AddRow(new string[] {
                             "response_type",
                             "code"});
-                table641.AddRow(new string[] {
+                table658.AddRow(new string[] {
                             "client_id",
                             "thirtySevenClient"});
-                table641.AddRow(new string[] {
+                table658.AddRow(new string[] {
                             "state",
                             "state"});
-                table641.AddRow(new string[] {
+                table658.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table641.AddRow(new string[] {
+                table658.AddRow(new string[] {
                             "scope",
                             "openid email role"});
-                table641.AddRow(new string[] {
+                table658.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table641.AddRow(new string[] {
+                table658.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table641.AddRow(new string[] {
+                table658.AddRow(new string[] {
                             "display",
                             "popup"});
 #line 98
- testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table641, "When ");
+ testRunner.When("execute HTTP GET request \'http://localhost/authorization\'", ((string)(null)), table658, "When ");
 #line hidden
 #line 109
  testRunner.And("extract parameter \'code\' from redirect url", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table642 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table659 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table642.AddRow(new string[] {
+                table659.AddRow(new string[] {
                             "client_id",
                             "thirtySevenClient"});
-                table642.AddRow(new string[] {
+                table659.AddRow(new string[] {
                             "client_secret",
                             "password"});
-                table642.AddRow(new string[] {
+                table659.AddRow(new string[] {
                             "grant_type",
                             "authorization_code"});
-                table642.AddRow(new string[] {
+                table659.AddRow(new string[] {
                             "code",
                             "$code$"});
-                table642.AddRow(new string[] {
+                table659.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
 #line 111
- testRunner.And("execute HTTP POST request \'http://localhost/token\'", ((string)(null)), table642, "And ");
+ testRunner.And("execute HTTP POST request \'http://localhost/token\'", ((string)(null)), table659, "And ");
 #line hidden
 #line 119
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -512,29 +512,29 @@ this.ScenarioInitialize(scenarioInfo);
 #line 120
  testRunner.And("extract parameter \'access_token\' from JSON body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table643 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table660 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table643.AddRow(new string[] {
+                table660.AddRow(new string[] {
                             "token",
                             "$access_token$"});
-                table643.AddRow(new string[] {
+                table660.AddRow(new string[] {
                             "client_id",
                             "thirtySevenClient"});
-                table643.AddRow(new string[] {
+                table660.AddRow(new string[] {
                             "client_secret",
                             "password"});
 #line 122
- testRunner.And("execute HTTP POST request \'http://localhost/token/revoke\'", ((string)(null)), table643, "And ");
+ testRunner.And("execute HTTP POST request \'http://localhost/token/revoke\'", ((string)(null)), table660, "And ");
 #line hidden
-                TechTalk.SpecFlow.Table table644 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table661 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table644.AddRow(new string[] {
+                table661.AddRow(new string[] {
                             "Authorization",
                             "Bearer $access_token$"});
 #line 128
- testRunner.And("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table644, "And ");
+ testRunner.And("execute HTTP GET request \'http://localhost/userinfo\'", ((string)(null)), table661, "And ");
 #line hidden
 #line 132
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

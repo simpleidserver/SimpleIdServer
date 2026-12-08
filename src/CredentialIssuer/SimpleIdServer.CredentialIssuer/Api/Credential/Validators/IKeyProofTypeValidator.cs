@@ -8,7 +8,7 @@ namespace SimpleIdServer.CredentialIssuer.Api.Credential.Validators;
 public interface IKeyProofTypeValidator
 {
     string Type { get; }
-    Task<KeyProofTypeValidationResult> Validate(CredentialProofRequest request, CancellationToken cancellationToken);
+    Task<KeyProofTypeValidationResult> Validate(CredentialProofRequest request, string credentialIssuer, CancellationToken cancellationToken);
 }
 
 public record KeyProofTypeValidationResult

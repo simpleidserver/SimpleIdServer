@@ -20,7 +20,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -73,7 +72,12 @@ public class FastFedService : IFastFedService
         var attr = new EmailAddressAttribute();
         if(!attr.IsValid(email)) return ValidationResult<GetWebfingerResult>.Fail(ErrorCodes.InvalidRequest, Global.EmailIsInvalid);
         var splittedEmail = email.Split("@");
-        var url = _webfingerUrlResolver.Resolve(splittedEmail.Last());
+        var domain = splittedEmail.Last();
+        // The domain is chosen by the end-user : it must not target the internal network of the application provider.
+        if (!DomainNameValidator.IsValid(domain, _options.AllowPrivateNetworks)
+            || (!_options.AllowPrivateNetworks && !await DomainNameValidator.IsPublic(domain, cancellationToken)))
+            return ValidationResult<GetWebfingerResult>.Fail(ErrorCodes.InvalidRequest, Global.EmailDomainIsNotAllowed);
+        var url = _webfingerUrlResolver.Resolve(domain);
         var client = _webfingerClientFactory.Build();
         var webfingerResult = await client.Get(url, new GetWebfingerRequest
         {
@@ -203,10 +207,14 @@ public class FastFedService : IFastFedService
         return ValidationResult<(FastFed.Domains.ProviderMetadata, IdentityProviderFederation)>.Ok((providerMetadata, identityProviderFederation));
     }
 
-    private bool IsProviderNameSuffixValid(string url, FastFed.Domains.IdentityProviderMetadata identityProviderMetadata)
+    private static bool IsProviderNameSuffixValid(string url, FastFed.Domains.IdentityProviderMetadata identityProviderMetadata)
     {
-        var regex = new Regex($"^(https|http)://.*{identityProviderMetadata.ProviderDomain}.*$");
-        return regex.IsMatch(url);
+        // The provider_domain must be a suffix of the host of the metadata URL : it is not a regular expression and it is never searched in the path or in the query.
+        var providerDomain = identityProviderMetadata.ProviderDomain?.Trim().TrimEnd('.').ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(providerDomain)) return false;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)) return false;
+        var host = providerDomain.Contains(':') ? uri.Authority.ToLowerInvariant() : uri.Host.ToLowerInvariant();
+        return host == providerDomain || host.EndsWith($".{providerDomain}", StringComparison.Ordinal);
     }
 
     private List<string> CheckCompatibility(FastFed.Domains.IdentityProviderMetadata identityProviderMetadata)

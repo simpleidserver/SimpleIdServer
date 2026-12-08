@@ -66,7 +66,11 @@ builder.Services.AddFastFed(cb =>
         }
     };
 })
-    .AddFastFedApplicationProvider(cbChooser: (t) => t.UseInMemoryEfStore())
+    .AddFastFedApplicationProvider(cbChooser: (t) => t.UseInMemoryEfStore(), callback: o =>
+    {
+        // The identity provider of the demonstration is hosted on localhost.
+        o.AllowPrivateNetworks = builder.Configuration.GetValue<bool>("AllowPrivateNetworks");
+    })
     .UseDefaultAppProviderSecurity(authOptions: authOptions)
     .AddAppProviderScimProvisioning(cb =>
     {

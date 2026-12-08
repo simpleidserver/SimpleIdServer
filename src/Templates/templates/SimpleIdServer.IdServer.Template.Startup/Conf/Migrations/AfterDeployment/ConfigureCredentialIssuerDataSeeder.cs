@@ -110,6 +110,7 @@ public class ConfigureCredentialIssuerDataSeeder : BaseAfterDeploymentDataSeeder
             .AddScope(
                 DefaultScopes.OpenIdScope,
                 DefaultScopes.Profile,
+                DefaultScopes.Role,
                 DefaultScopes.CredentialConfigurations,
                 DefaultScopes.CredentialInstances,
                 DefaultScopes.DeferredCreds).Build();

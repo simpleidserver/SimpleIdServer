@@ -72,8 +72,16 @@ namespace SimpleIdServer.IdServer.UI.Infrastructures
             var cookieName = $"{IdServerCookieAuthenticationHandler.GetCookieName(_realmStore.Realm, COOKIE_NAME)}-{name.SanitizeNameIdentifier()}";
             var cookie = context.Request.Cookies.FirstOrDefault(c => c.Key.StartsWith(cookieName));
             if (cookie.Equals(default(KeyValuePair<string, string>))) return null;
-            return _ticketDataFormat.Unprotect(cookie.Value);
+            var ticket = _ticketDataFormat.Unprotect(cookie.Value);
+            if (ticket == null || !IsIssuedForRealm(ticket, _realmStore.Realm)) return null;
+            return ticket;
         }
+
+        /// <summary>
+        /// A ticket can be used only in the realm where it has been issued : a cookie copied from another realm is ignored.
+        /// </summary>
+        private static bool IsIssuedForRealm(AuthenticationTicket ticket, string realm)
+            => ticket.Properties.Items.TryGetValue(IdServerCookieAuthenticationHandler.RealmTicketItemKey, out var ticketRealm) && (ticketRealm ?? string.Empty) == (realm ?? string.Empty);
 
         public IEnumerable<AuthenticationTicket> FetchTickets(HttpContext context)
         {
@@ -84,7 +92,7 @@ namespace SimpleIdServer.IdServer.UI.Infrastructures
                 try
                 {
                     var ticket = _ticketDataFormat.Unprotect(filterCookie.Value);
-                    if(ticket != null) result.Add(ticket);
+                    if(ticket != null && IsIssuedForRealm(ticket, _realmStore.Realm)) result.Add(ticket);
                 }
                 catch (Exception) { }
             }
@@ -104,6 +112,7 @@ namespace SimpleIdServer.IdServer.UI.Infrastructures
                     var ticket = _ticketDataFormat.Unprotect(filterCookie.Value);
                     if (ticket == null) continue;
                     var realm = filterCookie.Key.Split('-').First().Split('.').Last();
+                    if (_options.RealmEnabled && !IsIssuedForRealm(ticket, realm)) continue;
                     result.Add((ticket, realm));
                 }
                 catch (Exception) { }

@@ -102,6 +102,8 @@ public class RealmsController : BaseController
             using (var transaction = _transactionBuilder.Build())
             {
                 await CheckAccessToken(prefix, DefaultScopes.Realms.Name);
+                // The scopes are checked by name : a realm administrator could create a scope named 'realms' in its realm, so only the master realm can create a realm.
+                if (prefix != Constants.DefaultRealm) throw new OAuthException(System.Net.HttpStatusCode.Forbidden, ErrorCodes.ACCESS_DENIED, Global.OnlyMasterRealmCanManageRealms);
                 var existingRealm = await _realmRepository.Get(request.Name, cancellationToken);
                 if (existingRealm != null) throw new OAuthException(System.Net.HttpStatusCode.BadRequest, ErrorCodes.INVALID_REQUEST, string.Format(Global.RealmExists, request.Name));
                 var clonedForms = new List<FormRecord>();
@@ -122,15 +124,16 @@ public class RealmsController : BaseController
                 _realmRepository.Add(realm);
                 foreach (var template in templates)
                 {
+                    // The template of the master realm is cloned, it must never be moved to the new realm.
                     var clone = template.Clone() as FormBuilder.Models.Template;
-                    template.Id = Guid.NewGuid().ToString();
-                    template.Realm = request.Name;
-                    foreach (var style in template.Styles)
+                    clone.Id = Guid.NewGuid().ToString();
+                    clone.Realm = request.Name;
+                    foreach (var style in clone.Styles)
                     {
                         style.Id = Guid.NewGuid().ToString();
                     }
 
-                    _templateStore.Add(template);
+                    _templateStore.Add(clone);
                 }
 
                 foreach (var user in users)
@@ -163,10 +166,15 @@ public class RealmsController : BaseController
                     _scopeRepository.Update(scope);
                 }
 
-                foreach (var key in keys)
+                // Each realm has its own signing keys : the private keys of the master realm are never shared.
+                foreach (var key in keys.Where(k => k.Usage == DefaultTokenSecurityAlgs.JwkUsages.Sig && !k.IsSymmetric))
                 {
-                    key.Realms.Add(realm);
-                    _fileSerializedKeyStore.Update(key);
+                    var newKeyId = $"{key.KeyId}-{realm.Name}";
+                    SerializedFileKey newKey = null;
+                    if (key.Alg != null && key.Alg.StartsWith("ES")) newKey = KeyGenerator.GenerateECDSASigningCredentials(realm, newKeyId, key.Alg);
+                    else if (key.Alg != null && (key.Alg.StartsWith("RS") || key.Alg.StartsWith("PS"))) newKey = KeyGenerator.GenerateRSASigningCredentials(realm, newKeyId, key.Alg);
+                    if (newKey == null) continue;
+                    _fileSerializedKeyStore.Add(newKey);
                 }
 
                 foreach (var form in transformationResult.Forms)
@@ -218,6 +226,8 @@ public class RealmsController : BaseController
         try
         {
             await CheckAccessToken(prefix, Config.DefaultScopes.Realms.Name);
+            // A realm can be removed only by itself or by the master realm.
+            if (prefix != Constants.DefaultRealm && prefix != id) throw new OAuthException(System.Net.HttpStatusCode.Forbidden, ErrorCodes.ACCESS_DENIED, Global.OnlyMasterRealmCanManageRealms);
             if (id == Constants.DefaultRealm) throw new OAuthException(System.Net.HttpStatusCode.BadRequest, ErrorCodes.INVALID_REQUEST, Global.CannotRemoveMasterRealm);
             using (var transaction = _transactionBuilder.Build())
             {

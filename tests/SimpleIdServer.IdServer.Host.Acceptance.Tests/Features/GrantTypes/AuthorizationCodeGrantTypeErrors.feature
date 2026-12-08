@@ -221,3 +221,64 @@ Scenario: cannot have a mismatch between dpop_jkt and the DPoP proof
 	Then HTTP status code equals to '400'
 	Then JSON 'error'='invalid_dpop_proof'
 	Then JSON 'error_description'='there is a mismatch between the dpop_jkt and the DPoP proof'
+
+Scenario: resource parameter cannot extend the resources authorized by the end-user
+	Given authenticate a user
+	When execute HTTP GET request 'https://localhost:8080/authorization'
+	| Key           | Value                        |
+	| response_type | code                         |
+	| client_id     | fortySixClient               |
+	| state         | state                        |
+	| response_mode | query                        |
+	| redirect_uri  | http://localhost:8080        |
+	| nonce         | nonce                        |
+	| resource      | https://cal.example.com      |
+
+	And extract parameter 'code' from redirect url
+
+	And execute HTTP POST request 'https://localhost:8080/token'
+	| Key           | Value        			       |
+	| client_id     | fortySixClient               |
+	| client_secret | password     			       |
+	| grant_type    | authorization_code	       |
+	| code			| $code$				       |
+	| redirect_uri  | http://localhost:8080	       |
+	| resource      | https://cal.example.com      |
+	| resource      | https://contacts.example.com |
+
+	And extract JSON from body
+
+	Then HTTP status code equals to '400'
+	And JSON 'error'='invalid_target'
+	And JSON 'error_description'='unauthorized to resources : https://contacts.example.com'
+
+Scenario: scope parameter cannot extend the scopes authorized by the end-user
+	Given authenticate a user
+	When execute HTTP GET request 'https://localhost:8080/authorization'
+	| Key           | Value                        |
+	| response_type | code                         |
+	| client_id     | fortySixClient               |
+	| state         | state                        |
+	| response_mode | query                        |
+	| redirect_uri  | http://localhost:8080        |
+	| nonce         | nonce                        |
+	| resource      | https://cal.example.com      |
+	| scope         | calendar                     |
+
+	And extract parameter 'code' from redirect url
+
+	And execute HTTP POST request 'https://localhost:8080/token'
+	| Key           | Value        			       |
+	| client_id     | fortySixClient               |
+	| client_secret | password     			       |
+	| grant_type    | authorization_code	       |
+	| code			| $code$				       |
+	| redirect_uri  | http://localhost:8080	       |
+	| resource      | https://cal.example.com      |
+	| scope         | admin                        |
+
+	And extract JSON from body
+
+	Then HTTP status code equals to '400'
+	And JSON 'error'='invalid_scope'
+	And JSON 'error_description'='unauthorized to scopes : admin'

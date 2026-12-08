@@ -40,6 +40,7 @@ namespace SimpleIdServer.IdServer.Layout.RegisterFormLayout
         public static string CannotExtractVcFromPath = "CannotExtractVcFromPath";
         public static string InvalidVerifiableCredential = "InvalidVerifiableCredential";
         public static string VcIssuerNotDid = "VcIssuerNotDid";
+        public static string VcIssuerNotTrusted = "VcIssuerNotTrusted";
         public static string VerifiableCredentialProofInvalid = "VerifiableCredentialProofInvalid";
         public static string UnknownPresentationDefinition = "UnknownPresentationDefinition";
         public static string VerifiablePresentationProofInvalid = "VerifiablePresentationProofInvalid";

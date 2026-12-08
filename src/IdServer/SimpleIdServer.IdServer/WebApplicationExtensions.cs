@@ -29,6 +29,7 @@ public static class WebApplicationExtensions
         var certificateForwardingOptions = webApplication.Services.GetService<IOptions<CertificateForwardingOptions>>();
         if(certificateForwardingOptions != null)
         {
+            webApplication.UseMiddleware<TrustedCertificateForwardingMiddleware>();
             webApplication.UseCertificateForwarding();
         }
 

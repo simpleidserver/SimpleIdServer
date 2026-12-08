@@ -825,7 +825,12 @@ public class ClientsController : BaseController
                 var result = await _clientRepository.GetById(prefix, id, cancellationToken);
                 if (result == null) throw new OAuthException(HttpStatusCode.NotFound, ErrorCodes.NOT_FOUND, string.Format(Global.UnknownClient, id));
                 var realms = await _realmRepository.GetAll(cancellationToken);
-                result.Realms = realms.Where(r => r.Name == prefix || request.Realms.Contains(r.Name)).ToList();
+                var currentRealms = result.Realms.Select(r => r.Name).ToList();
+                var requestedRealms = (request.Realms ?? new List<string>()).Append(prefix).Distinct().ToList();
+                // An administrator of a realm cannot add its client to an other realm (for example master), or remove a client from an other realm.
+                if (prefix != Constants.DefaultRealm && (requestedRealms.Except(currentRealms).Any() || currentRealms.Except(requestedRealms).Any()))
+                    throw new OAuthException(HttpStatusCode.Forbidden, ErrorCodes.ACCESS_DENIED, Global.OnlyMasterRealmCanShareClient);
+                result.Realms = realms.Where(r => requestedRealms.Contains(r.Name)).ToList();
                 result.UpdateDateTime = DateTime.UtcNow;
                 _clientRepository.Update(result);
                 await transaction.Commit(cancellationToken);

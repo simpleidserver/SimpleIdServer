@@ -173,9 +173,23 @@ public class VpAuthorizationController : BaseController
             var vcJson = token.ToString();
             var vc = JsonSerializer.Deserialize<W3CVerifiableCredential>(vcJson);
             if (vc == null) throw new OAuthException(HttpStatusCode.BadRequest, RegisterFormErrorMessages.InvalidVerifiableCredential, Global.InvalidVerifiableCredential);
+            // Only the verifiable credentials issued by a trusted issuer are accepted, otherwise anyone could present a self-issued credential.
+            if (string.IsNullOrWhiteSpace(vc.Issuer) || _options.TrustedIssuers == null || !_options.TrustedIssuers.Contains(vc.Issuer))
+                throw new OAuthException(HttpStatusCode.BadRequest, RegisterFormErrorMessages.VcIssuerNotTrusted, string.Format(Global.VcIssuerNotTrusted, vc.Issuer));
             var did = await _didFactoryResolver.Resolve(vc.Issuer, cancellationToken);
             if (did == null) throw new OAuthException(HttpStatusCode.BadRequest, RegisterFormErrorMessages.VcIssuerNotDid, Global.VcIssuerNotDid);
-            if (!securedDocument.Check(vc, did)) throw new OAuthException(HttpStatusCode.BadRequest, RegisterFormErrorMessages.VerifiableCredentialProofInvalid, string.Format(Global.VerifiableCredentialProofInvalid, vc.Id));
+            bool isProofValid;
+            try
+            {
+                isProofValid = securedDocument.Check(vc, did);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.ToString());
+                isProofValid = false;
+            }
+
+            if (!isProofValid) throw new OAuthException(HttpStatusCode.BadRequest, RegisterFormErrorMessages.VerifiableCredentialProofInvalid, string.Format(Global.VerifiableCredentialProofInvalid, vc.Id));
             result.Add(vc.Id, vc.CredentialSubject);
         }
 

@@ -194,5 +194,14 @@ namespace SimpleIdServer.FastFed.ApplicationProvider.Resources {
                 return ResourceManager.GetString("WhitelistingIsExpired", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the domain of the email is not allowed.
+        /// </summary>
+        public static string EmailDomainIsNotAllowed {
+            get {
+                return ResourceManager.GetString("EmailDomainIsNotAllowed", resourceCulture);
+            }
+        }
     }
 }

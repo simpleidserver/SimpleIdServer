@@ -162,4 +162,7 @@
   <data name="InvalidContentType" xml:space="preserve">
     <value>Content type must be equals to '{0}'</value>
   </data>
+  <data name="EmailDomainIsNotAllowed" xml:space="preserve">
+    <value>the domain of the email is not allowed</value>
+  </data>
 </root>

@@ -165,4 +165,7 @@
   <data name="Forms" xml:space="preserve">
     <value>Forms</value>
   </data>
+  <data name="VcIssuerNotTrusted" xml:space="preserve">
+    <value>the issuer {0} of the verifiable credential is not trusted</value>
+  </data>
 </root>

@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.JsonWebTokens;
 using SimpleIdServer.IdServer.Helpers;
+using SimpleIdServer.IdServer.Website.Helpers;
 
 namespace SimpleIdServer.IdServer.Website.Controllers
 {
@@ -15,12 +15,14 @@ namespace SimpleIdServer.IdServer.Website.Controllers
     {
         private readonly IDistributedCache _distributedCache;
         private readonly IRealmStore _realmStore;
+        private readonly ILogoutTokenValidator _logoutTokenValidator;
         private readonly IdServerWebsiteOptions _options;
 
-        public LogoutController(IDistributedCache distributedCache, IRealmStore realmStore, IOptions<IdServerWebsiteOptions> options)
+        public LogoutController(IDistributedCache distributedCache, IRealmStore realmStore, ILogoutTokenValidator logoutTokenValidator, IOptions<IdServerWebsiteOptions> options)
         {
             _distributedCache = distributedCache;
             _realmStore = realmStore;
+            _logoutTokenValidator = logoutTokenValidator;
             _options = options.Value;
         }
 
@@ -51,11 +53,10 @@ namespace SimpleIdServer.IdServer.Website.Controllers
         public async Task<IActionResult> BackChannelLogout([FromForm] BackChannelLogoutRequest request, CancellationToken cancellationToken)
         {
             if (request == null || string.IsNullOrWhiteSpace(request.LogoutToken)) return BadRequest();
-            var logoutToken = request.LogoutToken;
-            var handler = new JsonWebTokenHandler();
-            var jwt = handler.ReadJsonWebToken(logoutToken);
-            var sessionId = jwt.Claims.First(c => c.Type == System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sid)?.Value;
-            if(!string.IsNullOrWhiteSpace(sessionId)) await _distributedCache.SetStringAsync(sessionId, "disconnected");
+            // The logout token must be signed by the identity server, otherwise anyone could disconnect any session.
+            var sessionId = await _logoutTokenValidator.Validate(request.LogoutToken, cancellationToken);
+            if (string.IsNullOrWhiteSpace(sessionId)) return BadRequest();
+            await _distributedCache.SetStringAsync(sessionId, "disconnected", cancellationToken);
             return Ok();
         }
     }

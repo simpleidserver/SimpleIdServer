@@ -67,7 +67,8 @@ public class SamlSpHandler : RemoteAuthenticationHandler<SamlSpOptions>, IAuthen
             CertificateValidationMode = Options.CertificateValidationMode,
         };
         idpConfiguration.AllowedAudienceUris.Add(Options.SPId);
-        idpConfiguration.AllowedIssuer = Options.IdpId;
+        // The assertion must be issued by the identity provider described in the metadata.
+        idpConfiguration.AllowedIssuer = string.IsNullOrWhiteSpace(Options.IdpId) ? entityDescriptor.EntityId : Options.IdpId;
         idpConfiguration.ArtifactResolutionService = entityDescriptor.IdPSsoDescriptor.ArtifactResolutionServices.Select(s => new Saml2IndexedEndpoint { Index = s.Index, Location = s.Location }).FirstOrDefault();
         idpConfiguration.SignatureValidationCertificates.Add(signingCertificate);
 

@@ -89,6 +89,7 @@ public static class StandardVpRegisterForms
         .AddErrorMessage(RegisterFormErrorMessages.CannotExtractVcFromPath, Resources.Global.CannotExtractVcFromPath)
         .AddErrorMessage(RegisterFormErrorMessages.InvalidVerifiableCredential, Resources.Global.InvalidVerifiableCredential)
         .AddErrorMessage(RegisterFormErrorMessages.VcIssuerNotDid, Resources.Global.VcIssuerNotDid)
+        .AddErrorMessage(RegisterFormErrorMessages.VcIssuerNotTrusted, Resources.Global.VcIssuerNotTrusted)
         .AddErrorMessage(RegisterFormErrorMessages.VerifiableCredentialProofInvalid, Resources.Global.VerifiableCredentialProofInvalid)
         .AddErrorMessage(RegisterFormErrorMessages.UnknownPresentationDefinition, Resources.Global.UnknownPresentationDefinition)
         .AddErrorMessage(RegisterFormErrorMessages.VerifiablePresentationProofInvalid, Resources.Global.VerifiablePresentationProofInvalid)

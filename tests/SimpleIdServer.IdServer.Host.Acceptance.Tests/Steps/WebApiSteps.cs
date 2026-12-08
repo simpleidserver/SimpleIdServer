@@ -54,6 +54,20 @@ namespace SimpleIdServer.IdServer.Host.Acceptance.Tests.Steps
         }
 
 
+        /// <summary>
+        /// The transaction code is sent to the end-user by a notification : read it from the store to simulate its reception.
+        /// </summary>
+        [StepDefinition("extract the transaction code of the pre-authorized code '(.*)' into '(.*)'")]
+        public async Task ExtractTransactionCode(string preAuthorizedCode, string key)
+        {
+            using (var scope = _factory.Services.CreateScope())
+            {
+                var grantedTokenHelper = scope.ServiceProvider.GetRequiredService<SimpleIdServer.IdServer.Helpers.IGrantedTokenHelper>();
+                var preAuthCode = await grantedTokenHelper.GetPreAuthCode(ParseValue(_scenarioContext, preAuthorizedCode).ToString(), CancellationToken.None);
+                _scenarioContext.Set(preAuthCode.TransactionCode, key);
+            }
+        }
+
         [Given("build JWS request object for client '(.*)' and sign with the key '(.*)'")]
         public void GivenBuildJWSRequestObject(string clientId, string keyId, Table table)
         {

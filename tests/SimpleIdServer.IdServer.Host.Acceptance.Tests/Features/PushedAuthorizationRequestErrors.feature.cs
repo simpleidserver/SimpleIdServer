@@ -98,14 +98,14 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table471 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table488 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table471.AddRow(new string[] {
+                table488.AddRow(new string[] {
                             "request_uri",
                             "request"});
 #line 5
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table471, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table488, "When ");
 #line hidden
 #line 9
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -141,14 +141,14 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table472 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table489 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table472.AddRow(new string[] {
+                table489.AddRow(new string[] {
                             "client_id",
                             "fortyClient"});
 #line 16
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table472, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table489, "When ");
 #line hidden
 #line 20
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -184,17 +184,17 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table473 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table490 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table473.AddRow(new string[] {
+                table490.AddRow(new string[] {
                             "client_id",
                             "fortyClient"});
-                table473.AddRow(new string[] {
+                table490.AddRow(new string[] {
                             "response_type",
                             "invalid"});
 #line 27
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table473, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table490, "When ");
 #line hidden
 #line 32
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -230,32 +230,32 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table474 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table491 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table474.AddRow(new string[] {
+                table491.AddRow(new string[] {
                             "response_type",
                             "code"});
-                table474.AddRow(new string[] {
+                table491.AddRow(new string[] {
                             "client_id",
                             "fortyClient"});
-                table474.AddRow(new string[] {
+                table491.AddRow(new string[] {
                             "state",
                             "state"});
-                table474.AddRow(new string[] {
+                table491.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table474.AddRow(new string[] {
+                table491.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8081"});
-                table474.AddRow(new string[] {
+                table491.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table474.AddRow(new string[] {
+                table491.AddRow(new string[] {
                             "display",
                             "popup"});
 #line 39
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table474, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table491, "When ");
 #line hidden
 #line 49
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -292,35 +292,35 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table475 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table492 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table475.AddRow(new string[] {
+                table492.AddRow(new string[] {
                             "response_type",
                             "code"});
-                table475.AddRow(new string[] {
+                table492.AddRow(new string[] {
                             "client_id",
                             "fortyClient"});
-                table475.AddRow(new string[] {
+                table492.AddRow(new string[] {
                             "state",
                             "state"});
-                table475.AddRow(new string[] {
+                table492.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table475.AddRow(new string[] {
+                table492.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table475.AddRow(new string[] {
+                table492.AddRow(new string[] {
                             "scope",
                             "scope1"});
-                table475.AddRow(new string[] {
+                table492.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table475.AddRow(new string[] {
+                table492.AddRow(new string[] {
                             "display",
                             "popup"});
 #line 56
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table475, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table492, "When ");
 #line hidden
 #line 66
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -356,35 +356,35 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table476 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table493 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table476.AddRow(new string[] {
+                table493.AddRow(new string[] {
                             "response_type",
                             "code"});
-                table476.AddRow(new string[] {
+                table493.AddRow(new string[] {
                             "client_id",
                             "fortyClient"});
-                table476.AddRow(new string[] {
+                table493.AddRow(new string[] {
                             "state",
                             "state"});
-                table476.AddRow(new string[] {
+                table493.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table476.AddRow(new string[] {
+                table493.AddRow(new string[] {
                             "scope",
                             "openid email role"});
-                table476.AddRow(new string[] {
+                table493.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8081"});
-                table476.AddRow(new string[] {
+                table493.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table476.AddRow(new string[] {
+                table493.AddRow(new string[] {
                             "display",
                             "popup"});
 #line 74
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table476, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table493, "When ");
 #line hidden
 #line 85
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -420,35 +420,35 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table477 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table494 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table477.AddRow(new string[] {
+                table494.AddRow(new string[] {
                             "response_type",
                             "code"});
-                table477.AddRow(new string[] {
+                table494.AddRow(new string[] {
                             "client_id",
                             "fortyClient"});
-                table477.AddRow(new string[] {
+                table494.AddRow(new string[] {
                             "state",
                             "state"});
-                table477.AddRow(new string[] {
+                table494.AddRow(new string[] {
                             "response_mode",
                             "invalid"});
-                table477.AddRow(new string[] {
+                table494.AddRow(new string[] {
                             "scope",
                             "openid email role"});
-                table477.AddRow(new string[] {
+                table494.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table477.AddRow(new string[] {
+                table494.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table477.AddRow(new string[] {
+                table494.AddRow(new string[] {
                             "display",
                             "popup"});
 #line 92
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table477, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table494, "When ");
 #line hidden
 #line 103
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -484,35 +484,35 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table478 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table495 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table478.AddRow(new string[] {
+                table495.AddRow(new string[] {
                             "response_type",
                             "id_token"});
-                table478.AddRow(new string[] {
+                table495.AddRow(new string[] {
                             "client_id",
                             "fortyClient"});
-                table478.AddRow(new string[] {
+                table495.AddRow(new string[] {
                             "state",
                             "state"});
-                table478.AddRow(new string[] {
+                table495.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table478.AddRow(new string[] {
+                table495.AddRow(new string[] {
                             "scope",
                             "openid email role"});
-                table478.AddRow(new string[] {
+                table495.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table478.AddRow(new string[] {
+                table495.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table478.AddRow(new string[] {
+                table495.AddRow(new string[] {
                             "display",
                             "popup"});
 #line 110
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table478, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table495, "When ");
 #line hidden
 #line 121
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -549,32 +549,32 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table479 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table496 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table479.AddRow(new string[] {
+                table496.AddRow(new string[] {
                             "response_type",
                             "code id_token"});
-                table479.AddRow(new string[] {
+                table496.AddRow(new string[] {
                             "client_id",
                             "thirtyOneClient"});
-                table479.AddRow(new string[] {
+                table496.AddRow(new string[] {
                             "state",
                             "state"});
-                table479.AddRow(new string[] {
+                table496.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table479.AddRow(new string[] {
+                table496.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table479.AddRow(new string[] {
+                table496.AddRow(new string[] {
                             "scope",
                             "openid email"});
-                table479.AddRow(new string[] {
+                table496.AddRow(new string[] {
                             "display",
                             "popup"});
 #line 128
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table479, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table496, "When ");
 #line hidden
 #line 138
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -610,39 +610,39 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table480 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table497 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table480.AddRow(new string[] {
+                table497.AddRow(new string[] {
                             "response_type",
                             "code token"});
-                table480.AddRow(new string[] {
+                table497.AddRow(new string[] {
                             "client_id",
                             "fortySixClient"});
-                table480.AddRow(new string[] {
+                table497.AddRow(new string[] {
                             "state",
                             "state"});
-                table480.AddRow(new string[] {
+                table497.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table480.AddRow(new string[] {
+                table497.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table480.AddRow(new string[] {
+                table497.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table480.AddRow(new string[] {
+                table497.AddRow(new string[] {
                             "claims",
                             "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
                                 " } }"});
-                table480.AddRow(new string[] {
+                table497.AddRow(new string[] {
                             "resource",
                             "https://cal.example.com"});
-                table480.AddRow(new string[] {
+                table497.AddRow(new string[] {
                             "grant_management_action",
                             "invalid"});
 #line 145
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table480, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table497, "When ");
 #line hidden
 #line 156
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -678,42 +678,42 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table481 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table498 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table481.AddRow(new string[] {
+                table498.AddRow(new string[] {
                             "response_type",
                             "code token"});
-                table481.AddRow(new string[] {
+                table498.AddRow(new string[] {
                             "client_id",
                             "fortySixClient"});
-                table481.AddRow(new string[] {
+                table498.AddRow(new string[] {
                             "state",
                             "state"});
-                table481.AddRow(new string[] {
+                table498.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table481.AddRow(new string[] {
+                table498.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table481.AddRow(new string[] {
+                table498.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table481.AddRow(new string[] {
+                table498.AddRow(new string[] {
                             "claims",
                             "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
                                 " } }"});
-                table481.AddRow(new string[] {
+                table498.AddRow(new string[] {
                             "resource",
                             "https://cal.example.com"});
-                table481.AddRow(new string[] {
+                table498.AddRow(new string[] {
                             "grant_management_action",
                             "create"});
-                table481.AddRow(new string[] {
+                table498.AddRow(new string[] {
                             "grant_id",
                             "id"});
 #line 164
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table481, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table498, "When ");
 #line hidden
 #line 176
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");
@@ -750,39 +750,39 @@ this.ScenarioInitialize(scenarioInfo);
             else
             {
                 this.ScenarioStart();
-                TechTalk.SpecFlow.Table table482 = new TechTalk.SpecFlow.Table(new string[] {
+                TechTalk.SpecFlow.Table table499 = new TechTalk.SpecFlow.Table(new string[] {
                             "Key",
                             "Value"});
-                table482.AddRow(new string[] {
+                table499.AddRow(new string[] {
                             "response_type",
                             "code token"});
-                table482.AddRow(new string[] {
+                table499.AddRow(new string[] {
                             "client_id",
                             "fortySixClient"});
-                table482.AddRow(new string[] {
+                table499.AddRow(new string[] {
                             "state",
                             "state"});
-                table482.AddRow(new string[] {
+                table499.AddRow(new string[] {
                             "response_mode",
                             "query"});
-                table482.AddRow(new string[] {
+                table499.AddRow(new string[] {
                             "redirect_uri",
                             "http://localhost:8080"});
-                table482.AddRow(new string[] {
+                table499.AddRow(new string[] {
                             "nonce",
                             "nonce"});
-                table482.AddRow(new string[] {
+                table499.AddRow(new string[] {
                             "claims",
                             "{ \"id_token\": { \"acr\": { \"essential\" : true, \"value\": \"urn:openbanking:psd2:ca\" }" +
                                 " } }"});
-                table482.AddRow(new string[] {
+                table499.AddRow(new string[] {
                             "resource",
                             "https://cal.example.com"});
-                table482.AddRow(new string[] {
+                table499.AddRow(new string[] {
                             "grant_id",
                             "id"});
 #line 183
- testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table482, "When ");
+ testRunner.When("execute HTTP POST request \'https://localhost:8080/par\'", ((string)(null)), table499, "When ");
 #line hidden
 #line 194
  testRunner.And("extract JSON from body", ((string)(null)), ((TechTalk.SpecFlow.Table)(null)), "And ");

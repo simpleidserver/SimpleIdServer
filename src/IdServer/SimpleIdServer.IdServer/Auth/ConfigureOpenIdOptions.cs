@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using SimpleIdServer.IdServer.Options;
 using System;
 using System.Net.Http;
 
@@ -22,9 +23,14 @@ namespace SimpleIdServer.IdServer.Auth
         public void PostConfigure(string name, OpenIdConnectOptions options)
         {
             var handler = new HttpClientHandler();
-            handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => {
-                return true; 
-            };
+            var hostOptions = _serviceProvider.GetService(typeof(IOptions<IdServerHostOptions>)) as IOptions<IdServerHostOptions>;
+            if (hostOptions?.Value.IgnoreCertificateError == true)
+            {
+                handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => {
+                    return true;
+                };
+            }
+
             var httpClient = new HttpClient(handler);
             options.Backchannel = httpClient;
             options.ConfigurationManager = new IdServerOpenIdConfigurationManager(_serviceProvider, options.Authority, new OpenIdConnectConfigurationRetriever(),

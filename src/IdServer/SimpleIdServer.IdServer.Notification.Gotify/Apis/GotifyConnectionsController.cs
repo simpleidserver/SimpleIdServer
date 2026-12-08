@@ -1,7 +1,9 @@
 ﻿// Copyright (c) SimpleIdServer. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
 using SimpleIdServer.IdServer.Stores;
 using System.Text;
@@ -12,21 +14,33 @@ namespace SimpleIdServer.IdServer.Notification.Gotify.Apis;
 
 public class GotifyConnectionsController
 {
+    /// <summary>
+    /// The endpoint is anonymous (it is called by the mobile application before its enrollment) and each call creates a Gotify user with the administrator account :
+    /// the number of connections created by an IP address is limited.
+    /// </summary>
+    public const int MaxConnectionsPerIpAddress = 10;
+    public static readonly TimeSpan ConnectionsPeriod = TimeSpan.FromHours(1);
     private readonly IConfiguration _configuration;
     private readonly Helpers.IHttpClientFactory _httpClientFactory;
     private readonly IGotiySessionStore _gotiySessionStore;
     private readonly ITransactionBuilder _transactionBuilder;
+    private readonly IDistributedCache _distributedCache;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
     public GotifyConnectionsController(
         IConfiguration configuration,
         Helpers.IHttpClientFactory httpClientFactory,
         IGotiySessionStore gotiySessionStore,
-        ITransactionBuilder transactionBuilder)
+        ITransactionBuilder transactionBuilder,
+        IDistributedCache distributedCache,
+        IHttpContextAccessor httpContextAccessor)
     {
         _configuration = configuration;
         _httpClientFactory = httpClientFactory;
         _gotiySessionStore = gotiySessionStore;
         _transactionBuilder = transactionBuilder;
+        _distributedCache = distributedCache;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     [HttpPost]
@@ -35,6 +49,7 @@ public class GotifyConnectionsController
         [FromBody] AddGotifyConnectionRequest request, 
         CancellationToken cancellationToken)
     {
+        if (!await TryRegisterConnection(cancellationToken)) return new StatusCodeResult(StatusCodes.Status429TooManyRequests);
         var newUserName = Guid.NewGuid().ToString();
         var newUserPassword = Guid.NewGuid().ToString();
         using (var httpClient = _httpClientFactory.GetHttpClient())
@@ -89,6 +104,20 @@ public class GotifyConnectionsController
                 return new OkObjectResult(jObj);
             }
         }
+    }
+
+    private async Task<bool> TryRegisterConnection(CancellationToken cancellationToken)
+    {
+        var ipAddress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var key = $"gotifyconnections_{ipAddress}";
+        var value = await _distributedCache.GetStringAsync(key, cancellationToken);
+        var nbConnections = int.TryParse(value, out var n) ? n : 0;
+        if (nbConnections >= MaxConnectionsPerIpAddress) return false;
+        await _distributedCache.SetStringAsync(key, (nbConnections + 1).ToString(), new DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = ConnectionsPeriod
+        }, cancellationToken);
+        return true;
     }
 
     static string Basic(string login, string pwd)

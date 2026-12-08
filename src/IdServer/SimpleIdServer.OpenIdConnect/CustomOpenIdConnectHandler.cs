@@ -1387,11 +1387,11 @@ namespace SimpleIdServer.OpenIdConnect
                     var tokenEdp = val.ToString();
                     var handler = new HttpClientHandler
                     {
-                        ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => { return true; },
                         CheckCertificateRevocationList = false,
                         ClientCertificateOptions = ClientCertificateOption.Manual,
                         SslProtocols = SslProtocols.Tls12
                     };
+                    if (Options.IgnoreCertificateError) handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => { return true; };
                     handler.ClientCertificates.Add(Options.MTLSCertificate);
                     using (var httpClient = new HttpClient(handler))
                     {

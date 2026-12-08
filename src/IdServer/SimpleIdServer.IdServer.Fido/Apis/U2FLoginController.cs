@@ -128,6 +128,9 @@ namespace SimpleIdServer.IdServer.Fido.Apis
                     return BuildError(System.Net.HttpStatusCode.Unauthorized, AuthFormErrorMessages.UserDoesntExist, string.Format(SimpleIdServer.IdServer.Resources.Global.UnknownUser, login));
 
                 var sessionRecord = JsonSerializer.Deserialize<AuthenticationSessionRecord>(session);
+                // The assertion must be produced by the user for whom the authentication session has been started.
+                if (sessionRecord.UserId != authenticatedUser.Id)
+                    return BuildError(System.Net.HttpStatusCode.BadRequest, AuthFormErrorMessages.SessionCannotBeExtracted, Resources.Global.SessionCannotBeExtracted);
                 var fidoOptions = GetOptions(sessionRecord.CredentialType);
                 var options = sessionRecord.Options;
                 var storedCredentials = authenticatedUser.GetStoredFidoCredentials(sessionRecord.CredentialType);
@@ -199,7 +202,10 @@ namespace SimpleIdServer.IdServer.Fido.Apis
                 Extensions = exts
             });
             var sessionId = Guid.NewGuid().ToString();
-            var sessionRecord = new AuthenticationSessionRecord(options, request.Login, request.CredentialType);
+            var sessionRecord = new AuthenticationSessionRecord(options, login, request.CredentialType)
+            {
+                UserId = authenticatedUser.Id
+            };
             await _distributedCache.SetStringAsync(sessionId, JsonSerializer.Serialize(sessionRecord), new DistributedCacheEntryOptions
             {
                 SlidingExpiration = TimeSpan.FromSeconds(fidoOptions.U2FExpirationTimeInSeconds)
@@ -238,6 +244,11 @@ namespace SimpleIdServer.IdServer.Fido.Apis
         public string SerializedOptions { get; private set; }
         public bool IsValidated { get; set; } = false;
         public string Login { get; set; } = null!;
+        /// <summary>
+        /// Identifier of the user for whom the authentication session has been started.
+        /// The session can be validated only by an authenticator of this user, and used only to authenticate this user.
+        /// </summary>
+        public string UserId { get; set; }
         public string CredentialType { get; set; }
 
         public AssertionOptions Options

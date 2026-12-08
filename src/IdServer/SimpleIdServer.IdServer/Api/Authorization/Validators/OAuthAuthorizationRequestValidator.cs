@@ -239,11 +239,8 @@ namespace SimpleIdServer.IdServer.Api.Authorization.Validators
                 var responseMode = context.Request.RequestData.GetResponseModeFromAuthorizationRequest();
                 var unsupportedResponseTypes = responseTypes.Where(t => !client.ResponseTypes.Contains(t));
                 var redirectionUrls = await _clientHelper.GetRedirectionUrls(client, cancellationToken);
-                if (!string.IsNullOrWhiteSpace(redirectUri) && !redirectionUrls.Any(r =>
-                {
-                    var regex = new Regex(r, (client.IsRedirectUrlCaseSensitive ? RegexOptions.None : RegexOptions.IgnoreCase));
-                    return regex.Match(redirectUri).Success;
-                })) throw new OAuthExceptionBadRequestURIException(redirectUri);
+                // The redirect_uri must be one of the registered URLs : a registered URL is never used as an unanchored regular expression.
+                if (!string.IsNullOrWhiteSpace(redirectUri) && !RedirectUriMatcher.IsAllowed(redirectionUrls, redirectUri, client.IsRedirectUrlCaseSensitive)) throw new OAuthExceptionBadRequestURIException(redirectUri);
 
                 if (!string.IsNullOrWhiteSpace(responseMode) && !_oauthResponseModes.Any(o => o.ResponseMode == responseMode)) throw new OAuthException(ErrorCodes.INVALID_REQUEST, string.Format(Global.BadResponseMode, responseMode));
 

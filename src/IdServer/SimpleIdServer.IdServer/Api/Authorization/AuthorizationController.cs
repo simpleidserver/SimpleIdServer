@@ -11,6 +11,7 @@ using SimpleIdServer.IdServer.Api.Authorization.ResponseModes;
 using SimpleIdServer.IdServer.Auth;
 using SimpleIdServer.IdServer.DTOs;
 using SimpleIdServer.IdServer.Exceptions;
+using SimpleIdServer.IdServer.Domains;
 using SimpleIdServer.IdServer.Helpers;
 using SimpleIdServer.IdServer.IntegrationEvents;
 using SimpleIdServer.IdServer.Options;
@@ -38,6 +39,7 @@ public class AuthorizationController : Controller
     private readonly IRealmStore _realmStore;
     private readonly IdServerHostOptions _options;
     private readonly CookieAuthenticationOptions _cookieAuthOptions;
+    private readonly IClientHelper _clientHelper;
 
     public AuthorizationController(
         IAuthorizationRequestHandler authorizationRequestHandler,
@@ -48,7 +50,8 @@ public class AuthorizationController : Controller
         IAcrHelper acrHelper,
         IRealmStore realmStore,
         IOptions<IdServerHostOptions> options,
-        IOptions<CookieAuthenticationOptions> cookieAuthOptions)
+        IOptions<CookieAuthenticationOptions> cookieAuthOptions,
+        IClientHelper clientHelper)
     {
         _authorizationRequestHandler = authorizationRequestHandler;
         _authorizationCallbackRequestHandler = authorizationCallbackRequestHandler;
@@ -59,6 +62,7 @@ public class AuthorizationController : Controller
         _realmStore = realmStore;
         _options = options.Value;
         _cookieAuthOptions = cookieAuthOptions.Value;
+        _clientHelper = clientHelper;
     }
 
     [HttpGet]
@@ -209,7 +213,8 @@ public class AuthorizationController : Controller
         {
             jObj.Add(ErrorResponseParameters.State, state);
         }
-        if ((string.IsNullOrWhiteSpace(redirectUri) || !Uri.TryCreate(redirectUri, UriKind.Absolute, out Uri r)) || returnsJSON)
+        // The user-agent is redirected only to a redirect_uri registered by a known client, otherwise the authorization endpoint would be an open redirector (RFC 6749 4.1.2.1).
+        if ((string.IsNullOrWhiteSpace(redirectUri) || !Uri.TryCreate(redirectUri, UriKind.Absolute, out Uri r)) || returnsJSON || !await IsRegisteredRedirectUri(context.Client, redirectUri))
         {
             var payload = Encoding.UTF8.GetBytes(jObj.ToString());
             HttpContext.Response.StatusCode = (int)HttpStatusCode.BadRequest;
@@ -220,6 +225,13 @@ public class AuthorizationController : Controller
         var dic = jObj.ToEnumerable().ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
         var redirectUrlAuthorizationResponse = new RedirectURLAuthorizationResponse(redirectUri, dic);
         _responseModeHandler.Handle(context, redirectUrlAuthorizationResponse, HttpContext);
+    }
+
+    private async Task<bool> IsRegisteredRedirectUri(Client client, string redirectUri)
+    {
+        if (client == null) return false;
+        var redirectionUrls = await _clientHelper.GetRedirectionUrls(client, CancellationToken.None);
+        return RedirectUriMatcher.IsAllowed(redirectionUrls, redirectUri, client.IsRedirectUrlCaseSensitive);
     }
 
     private static void FormatRedirectUrl(List<KeyValuePair<string, string>> parameters)

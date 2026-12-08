@@ -43,8 +43,10 @@ namespace SimpleIdServer.IdServer.Helpers
         Task AddPreAuthCode(PreAuthCode preAuthCode, double validityPeriodsInSeconds, CancellationToken cancellationToken);
         Task<PreAuthCode> GetPreAuthCode(string preAuthorizationCode, CancellationToken cancellationToken);
         Task RemovePreAuthCode(string preAuthorizationCode, CancellationToken cancellationToken);
+        Task UpdatePreAuthCode(PreAuthCode preAuthCode, CancellationToken cancellationToken);
         Task AddResetPasswordLink(string otpCode, string login, string realm, double expirationTimeInSeconds, CancellationToken cancellationToken);
         Task<ResetPasswordLink> GetResetPasswordLink(string otpCode, CancellationToken cancellationToken);
+        Task RemoveResetPasswordLink(string otpCode, CancellationToken cancellationToken);
         Task AddAuthorizationRequestCallback(string nonce, JsonObject request, double validityPeriodsInSeconds, CancellationToken cancellationToken);
         Task<JsonObject> GetAuthorizationRequestCallback(string nonce, CancellationToken cancellationToken);
     }
@@ -329,10 +331,12 @@ namespace SimpleIdServer.IdServer.Helpers
         {
             using (var activity = Tracing.CacheActivitySource.StartActivity("AddPreAuthCode"))
             {
+                // The expiration is absolute : a sliding expiration would be extended by each attempt to guess the transaction code.
+                preAuthCode.ExpirationDateTime = DateTime.UtcNow.AddSeconds(validityPeriodsInSeconds);
                 var serializedPreAuthCode = JsonSerializer.Serialize(preAuthCode);
-                await _distributedCache.SetAsync(preAuthCode.Code, Encoding.UTF8.GetBytes(serializedPreAuthCode), new DistributedCacheEntryOptions
+                await _distributedCache.SetAsync(GetPreAuthCodeKey(preAuthCode.Code), Encoding.UTF8.GetBytes(serializedPreAuthCode), new DistributedCacheEntryOptions
                 {
-                    SlidingExpiration = TimeSpan.FromSeconds(validityPeriodsInSeconds)
+                    AbsoluteExpiration = preAuthCode.ExpirationDateTime
                 }, cancellationToken);
             }
         }
@@ -341,7 +345,7 @@ namespace SimpleIdServer.IdServer.Helpers
         {
             using (var activity = Tracing.CacheActivitySource.StartActivity("RemovePreAuthCode"))
             {
-                return _distributedCache.RemoveAsync(preAuthorizationCode, cancellationToken);
+                return _distributedCache.RemoveAsync(GetPreAuthCodeKey(preAuthorizationCode), cancellationToken);
             }
         }
 
@@ -349,11 +353,34 @@ namespace SimpleIdServer.IdServer.Helpers
         {
             using (var activity = Tracing.CacheActivitySource.StartActivity("GetPreAuthCode"))
             {
-                var cachedToken = await _distributedCache.GetAsync(preAuthorizationCode, cancellationToken);
+                if (string.IsNullOrWhiteSpace(preAuthorizationCode)) return null;
+                var cachedToken = await _distributedCache.GetAsync(GetPreAuthCodeKey(preAuthorizationCode), cancellationToken);
                 if (cachedToken == null) return null;
-                return JsonSerializer.Deserialize<PreAuthCode>(Encoding.UTF8.GetString(cachedToken));
+                var result = JsonSerializer.Deserialize<PreAuthCode>(Encoding.UTF8.GetString(cachedToken));
+                if (result == null || result.Code != preAuthorizationCode || result.ExpirationDateTime <= DateTime.UtcNow) return null;
+                return result;
             }
         }
+
+        public async Task UpdatePreAuthCode(PreAuthCode preAuthCode, CancellationToken cancellationToken)
+        {
+            using (var activity = Tracing.CacheActivitySource.StartActivity("UpdatePreAuthCode"))
+            {
+                if (preAuthCode.ExpirationDateTime <= DateTime.UtcNow)
+                {
+                    await _distributedCache.RemoveAsync(GetPreAuthCodeKey(preAuthCode.Code), cancellationToken);
+                    return;
+                }
+
+                var serializedPreAuthCode = JsonSerializer.Serialize(preAuthCode);
+                await _distributedCache.SetAsync(GetPreAuthCodeKey(preAuthCode.Code), Encoding.UTF8.GetBytes(serializedPreAuthCode), new DistributedCacheEntryOptions
+                {
+                    AbsoluteExpiration = preAuthCode.ExpirationDateTime
+                }, cancellationToken);
+            }
+        }
+
+        private static string GetPreAuthCodeKey(string preAuthorizationCode) => $"preauthcode_{preAuthorizationCode}";
 
         #endregion
 
@@ -372,11 +399,12 @@ namespace SimpleIdServer.IdServer.Helpers
         {
             using (var activity = Tracing.CacheActivitySource.StartActivity("AddResetPasswordLink"))
             {
-                var resetPasswordLink = new ResetPasswordLink(otpCode, login, realm);
+                // The secret is never stored: the entry is found with its hash, and expires at a fixed time.
+                var resetPasswordLink = new ResetPasswordLink(null, login, realm);
                 var json = JsonSerializer.Serialize(resetPasswordLink);
-                await _distributedCache.SetAsync(otpCode, Encoding.UTF8.GetBytes(json), new DistributedCacheEntryOptions
+                await _distributedCache.SetAsync(GetResetPasswordLinkKey(otpCode), Encoding.UTF8.GetBytes(json), new DistributedCacheEntryOptions
                 {
-                    SlidingExpiration = TimeSpan.FromSeconds(expirationTimeInSeconds)
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(expirationTimeInSeconds)
                 }, cancellationToken);
             }
         }
@@ -385,11 +413,25 @@ namespace SimpleIdServer.IdServer.Helpers
         {
             using (var activity = Tracing.CacheActivitySource.StartActivity("GetResetPasswordLink"))
             {
-                var payload = await _distributedCache.GetAsync(otpCode, cancellationToken);
+                if (string.IsNullOrWhiteSpace(otpCode)) return null;
+                var payload = await _distributedCache.GetAsync(GetResetPasswordLinkKey(otpCode), cancellationToken);
                 if (payload == null) return null;
-                return JsonSerializer.Deserialize<ResetPasswordLink>(Encoding.UTF8.GetString(payload));
+                var result = JsonSerializer.Deserialize<ResetPasswordLink>(Encoding.UTF8.GetString(payload));
+                result.OTPCode = otpCode;
+                return result;
             }
         }
+
+        public async Task RemoveResetPasswordLink(string otpCode, CancellationToken cancellationToken)
+        {
+            using (var activity = Tracing.CacheActivitySource.StartActivity("RemoveResetPasswordLink"))
+            {
+                if (string.IsNullOrWhiteSpace(otpCode)) return;
+                await _distributedCache.RemoveAsync(GetResetPasswordLinkKey(otpCode), cancellationToken);
+            }
+        }
+
+        private static string GetResetPasswordLinkKey(string otpCode) => $"resetpwd_{SecureCodeGenerator.Hash(otpCode)}";
 
         #endregion
 

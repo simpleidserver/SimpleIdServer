@@ -3,7 +3,7 @@
 public class MobileOptions
 {
     public const string LocalhostIp = "openid.simpleidserver.com";
-    public bool IgnoreHttps { get; set; } = true;
+    public bool IgnoreHttps { get; set; } = false;
     public string IdServerUrl { get; set; } = $"https://{LocalhostIp}/master";
     // public const string LocalhostIp = "192.168.50.125";
     // public string IdServerUrl { get; set; } = $"https://{LocalhostIp}:5001/master";

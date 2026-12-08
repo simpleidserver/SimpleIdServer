@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Server.Kestrel.Https;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using NeoSmart.Caching.Sqlite.AspNetCore;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
@@ -53,7 +54,6 @@ public class SidServerSetup
                     c.SessionCookieName = configuration.SessionCookieNamePrefix;
                 }
             }, true)
-            .IgnoreCertificateError()
             .ConfigureFormBuilder(c =>
             {
                 c.AddTailwindcss();
@@ -80,7 +80,17 @@ public class SidServerSetup
                 o.Origins = new HashSet<string> { authority };
             })
             .AddWebauthnAuthentication()
-            .AddVpAuthentication()
+            .AddVpAuthentication(o =>
+            {
+                // Only the verifiable credentials issued by these issuers are accepted.
+                var trustedIssuers = webApplicationBuilder.Configuration.GetSection("VpTrustedIssuers").Get<List<string>>();
+                if (trustedIssuers != null)
+                {
+                    // The private key of the demonstration credential issuer is published in the source code : its credentials are never trusted in production.
+                    if (webApplicationBuilder.Environment.IsProduction()) trustedIssuers.RemoveAll(i => i == SimpleIdServer.IdServer.VerifiablePresentation.VerifiablePresentationOptions.DemonstrationIssuer);
+                    o.TrustedIssuers.AddRange(trustedIssuers);
+                }
+            })
             .AddSamlIdp()
             .AddWsFederation()
             .AddOpenidFederation(o =>
@@ -135,6 +145,12 @@ public class SidServerSetup
             {
                 ConfigureTraces(t, openTelemetryOptions);
             });
+        if (configuration.IgnoreCertificateError)
+        {
+            // WARNING : use only for development purposes.
+            idServerBuilder.IgnoreCertificateError();
+        }
+
         if (configuration.IsForwardedEnabled)
         {
             idServerBuilder.ForwardHttpHeader();
