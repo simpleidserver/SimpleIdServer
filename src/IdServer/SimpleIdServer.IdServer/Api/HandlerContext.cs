@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Nodes;
-using System.Web;
 
 namespace SimpleIdServer.IdServer.Api
 {
@@ -69,17 +68,6 @@ namespace SimpleIdServer.IdServer.Api
         {
             if(data != null)
             {
-                var allKeys = data.Select(r => r.Key).ToList();
-                foreach (var key in allKeys)
-                {
-                    var val = data[key] as JsonValue;
-                    if (val != null)
-                    {
-                        if (val.TryGetValue<string>(out string v))
-                            data[key] = HttpUtility.UrlDecode(v);
-                    }
-                }
-
                 OriginalRequestData = data;
                 RequestData = data;
             }

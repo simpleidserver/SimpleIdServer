@@ -68,7 +68,7 @@ public class AuthorizationController : Controller
     [HttpGet]
     public async Task Get([FromRoute] string prefix, [FromQuery] AuthorizationRequest request, CancellationToken token)
     {
-        var jObjBody = Request.Query.ToJObject();
+        var jObjBody = Request.Query.ToJObject().UrlDecodeValues();
         var claimName = User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
         var claimAmrs = User.Claims.FirstOrDefault(c => c.Type == Config.DefaultUserClaims.Amrs);
         var userSubject = claimName == null ? string.Empty : claimName.Value;
