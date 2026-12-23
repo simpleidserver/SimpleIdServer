@@ -44,6 +44,34 @@ Scenario: Use 'password' grant type to get an access token
 	And access_token alg equals to 'RS256'
 	And access_token kid equals to 'keyid'
 
+Scenario: Use 'password' grant type with special characters in the credentials to get an access token
+	When execute HTTP POST request 'https://localhost:8080/token'
+	| Key           | Value         |
+	| client_id     | secondClient  |
+	| client_secret | password      |
+	| scope         | firstScope    |
+	| grant_type    | password      |
+	| username      | user+alias%41 |
+	| password      | pass+word%41  |
+
+	And extract JSON from body
+
+	Then HTTP status code equals to '200'
+	And JSON '$.token_type'='Bearer'
+
+Scenario: Use 'client_credentials' grant type with special characters in the client secret to get an access token
+	When execute HTTP POST request 'https://localhost:8080/token'
+	| Key           | Value                   |
+	| client_id     | specialCharactersClient |
+	| client_secret | pass+word%41            |
+	| scope         | firstScope              |
+	| grant_type    | client_credentials      |
+
+	And extract JSON from body
+
+	Then HTTP status code equals to '200'
+	And JSON '$.token_type'='Bearer'
+
 Scenario: Use 'authorization_code' grant type to get an access token
 	Given authenticate a user
 	When execute HTTP GET request 'https://localhost:8080/authorization'

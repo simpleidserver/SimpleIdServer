@@ -195,6 +195,22 @@ namespace System.Text.Json.Nodes
             return uiLocales.Split(' ');
         }
 
+        /// <summary>
+        /// URL-decode the values of an authorization request, because the login and consent pages can pass encoded values in the return url.
+        /// It must not be used with the values of a form, they are already decoded by ASP.NET Core.
+        /// </summary>
+        public static JsonObject UrlDecodeValues(this JsonObject jObj)
+        {
+            if (jObj == null) return null;
+            foreach (var key in jObj.Select(r => r.Key).ToList())
+            {
+                if (jObj[key] is JsonValue val && val.TryGetValue(out string v))
+                    jObj[key] = HttpUtility.UrlDecode(v);
+            }
+
+            return jObj;
+        }
+
         public static string GetClientIdFromAuthorizationRequest(this JsonObject jObj) => jObj.GetStr(AuthorizationRequestParameters.ClientId);
 
         public static string GetResponseModeFromAuthorizationRequest(this JsonObject jObj) => jObj.GetStr(AuthorizationRequestParameters.ResponseMode);

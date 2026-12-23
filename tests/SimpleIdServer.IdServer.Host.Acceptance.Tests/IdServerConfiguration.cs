@@ -78,6 +78,7 @@ public class IdServerConfiguration
     private static User OtpUser = UserBuilder.Create("otpUser", "password")
         .GenerateRandomTOTPKey()
         .Build();
+    private static User SpecialCharactersUser = UserBuilder.Create("user+alias%41", "pass+word%41").Build();
     private static User User = UserBuilder.Create("user", "password")
             .SetEmail("email@outlook.fr")
             .AddRole("role1")
@@ -191,6 +192,7 @@ public class IdServerConfiguration
         {
             ClientBuilder.BuildApiClient("firstClient", "password").AddScope(FirstScope).Build(),
             ClientBuilder.BuildApiClient("secondClient", "password").AddScope(FirstScope).UseOnlyPasswordGrantType().Build(),
+            ClientBuilder.BuildApiClient("specialCharactersClient", "pass+word%41").AddScope(FirstScope).Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("thirdClient", "password", null, "http://localhost:8080").UseClientSecretPostAuthentication().AddScope(SecondScope).Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("http://rp4.com", "password", null, "http://localhost:8080").Build(),
             ClientBuilder.BuildTraditionalWebsiteClient("fourthClient", "password", null, "http://localhost:9080").AddScope(SecondScope).Build(),
@@ -327,7 +329,8 @@ public class IdServerConfiguration
     public static List<User> Users = new List<User>
     {
         User,
-        OtpUser
+        OtpUser,
+        SpecialCharactersUser
     };
 
     public static List<UMAResource> UmaResources = new List<UMAResource>
