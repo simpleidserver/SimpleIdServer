@@ -182,7 +182,7 @@ namespace SimpleIdServer.IdServer.UI
             });
             Counters.RejectConsent(clientId, prefix);
             var redirectUrlAuthorizationResponse = new RedirectURLAuthorizationResponse(redirectUri, dic);
-            var context = new HandlerContext(new HandlerContextRequest(Request.GetAbsoluteUriWithVirtualPath(), null, query), prefix, _options);
+            var context = new HandlerContext(new HandlerContextRequest(Request.GetAbsoluteUriWithVirtualPath(), null, query.UrlDecodeValues()), prefix, _options);
             _responseModeHandler.Handle(context, redirectUrlAuthorizationResponse, HttpContext);
         }
 
